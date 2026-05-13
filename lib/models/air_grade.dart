@@ -19,17 +19,17 @@ enum AirGrade {
   };
 
   String get mascotLine => switch (this) {
-    AirGrade.clear => 'Operator Active / FILTER OFFLINE',
-    AirGrade.normal => 'OPERATOR IDLE / SENSOR WATCH',
-    AirGrade.bad => 'OPERATOR MASKED / FILTER ONLINE',
-    AirGrade.critical => 'OPERATOR DOWN / ALARM LOOP',
+    AirGrade.clear => 'OPERATOR=ACTIVE',
+    AirGrade.normal => 'OPERATOR=IDLE',
+    AirGrade.bad => 'OPERATOR=MASKED',
+    AirGrade.critical => 'OPERATOR=DOWN',
   };
 
   String get recommendation => switch (this) {
-    AirGrade.clear => 'VENT_OK  OUTDOOR_OK  MASK_OFF',
-    AirGrade.normal => 'WATCH_ONLY  SENSITIVE_GROUP_CAUTION',
-    AirGrade.bad => 'MASK_ON  WINDOW_CLOSE  FILTER_RUN',
-    AirGrade.critical => 'STAY_INDOOR  PURIFIER_MAX  AVOID_EXIT',
+    AirGrade.clear => 'ALL_GOOD\n\t마스크_OFF',
+    AirGrade.normal => 'NOT_BAD  민감군_주의\n\t마스크_OFF',
+    AirGrade.bad => '공기청정기_가동  외출_주의\n\t마스크_ON',
+    AirGrade.critical => '공기청정기_출력_최대  외출_비권장\n\t마스크_ON',
   };
 
   int get severity => switch (this) {

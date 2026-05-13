@@ -135,7 +135,7 @@ class StatusKernel extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     TerminalText(
-                      'STATE_KR=${grade.label}  SEVERITY=${grade.severity}/4',
+                      'STATE_KR=${grade.label}',
                       size: 13,
                       color: accent,
                       weight: FontWeight.w800,
@@ -148,19 +148,135 @@ class StatusKernel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          TerminalText(
-            'HAZARD_BUS [${_bar(hazard, 28)}] ${(hazard * 100).round().toString().padLeft(3, '0')}%',
-            size: 13,
-            weight: FontWeight.w800,
-          ),
+          TerminalHazardBar(value: hazard),
         ],
       ),
     );
   }
+}
 
-  String _bar(double value, int length) {
-    final filled = (value * length).round().clamp(0, length);
-    return '${'█' * filled}${'░' * (length - filled)}';
+class TerminalHazardBar extends StatelessWidget {
+  const TerminalHazardBar({
+    super.key,
+    required this.value,
+    this.label = 'HAZARD_BUS',
+    this.height = 18,
+    this.headerGap = 8,
+  });
+
+  final double value;
+  final String label;
+  final double height;
+  final double headerGap;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    final dim = dimForTerminalColor(accent);
+    final clampedValue = value.clamp(0.0, 1.0);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: clampedValue),
+      duration: const Duration(milliseconds: 520),
+      curve: Curves.easeOutCubic,
+      builder: (context, animatedValue, _) {
+        final percent = (animatedValue * 100).round().toString().padLeft(
+          3,
+          '0',
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                TerminalText(label, size: 12, weight: FontWeight.w900),
+                const SizedBox(width: 8),
+                Expanded(child: TerminalLine()),
+                const SizedBox(width: 8),
+                TerminalText(
+                  '$percent%',
+                  size: 12,
+                  color: accent,
+                  weight: FontWeight.w900,
+                  glow: true,
+                ),
+              ],
+            ),
+            SizedBox(height: headerGap),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final fillWidth = constraints.maxWidth * animatedValue;
+
+                return Container(
+                  height: height,
+                  decoration: BoxDecoration(
+                    color: terminalBlack.withValues(alpha: 0.5),
+                    border: Border.all(color: dim),
+                    boxShadow: [
+                      BoxShadow(
+                        color: accent.withValues(alpha: 0.12),
+                        blurRadius: 12,
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 120),
+                        width: fillWidth,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.72),
+                          boxShadow: [
+                            BoxShadow(
+                              color: accent.withValues(alpha: 0.46),
+                              blurRadius: 14,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: TerminalBarPainter(color: accent),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class TerminalBarPainter extends CustomPainter {
+  TerminalBarPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final tickPaint = Paint()
+      ..color = color.withValues(alpha: 0.2)
+      ..strokeWidth = 1;
+    for (var x = 8.0; x < size.width; x += 12) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), tickPaint);
+    }
+
+    final scanPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.22)
+      ..strokeWidth = 1;
+    for (var y = 3.0; y < size.height; y += 5) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), scanPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant TerminalBarPainter oldDelegate) {
+    return oldDelegate.color != color;
   }
 }
 
@@ -172,11 +288,11 @@ class TerminalStatusStamp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
-    final label = switch (grade) {
-      AirGrade.clear => 'OK',
-      AirGrade.normal => 'CHK',
-      AirGrade.bad => 'BAD',
-      AirGrade.critical => 'ERR',
+    final assetPath = switch (grade) {
+      AirGrade.clear => 'assets/images/icon_01.png',
+      AirGrade.normal => 'assets/images/icon_02.png',
+      AirGrade.bad => 'assets/images/icon_03.png',
+      AirGrade.critical => 'assets/images/icon_04.png',
     };
 
     return Container(
@@ -189,42 +305,23 @@ class TerminalStatusStamp extends StatelessWidget {
           BoxShadow(color: accent.withValues(alpha: 0.22), blurRadius: 16),
         ],
       ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          ClipRect(
-            child: ColorFiltered(
-              colorFilter: ColorFilter.mode(
-                accent.withValues(alpha: 0.82),
-                BlendMode.modulate,
-              ),
-              child: Opacity(
-                opacity: 0.88,
-                child: Image.asset(
-                  'assets/images/sample.png',
-                  width: 58,
-                  height: 58,
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.none,
-                ),
-              ),
+      child: ClipRect(
+        child: ColorFiltered(
+          colorFilter: ColorFilter.mode(
+            accent.withValues(alpha: 0.92),
+            BlendMode.modulate,
+          ),
+          child: Opacity(
+            opacity: 0.96,
+            child: Image.asset(
+              assetPath,
+              width: 58,
+              height: 58,
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.none,
             ),
           ),
-          Positioned(
-            bottom: 2,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-              color: terminalBlack.withValues(alpha: 0.78),
-              child: TerminalText(
-                label,
-                size: 11,
-                color: accent,
-                weight: FontWeight.w900,
-                glow: true,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -317,19 +414,15 @@ class DustMetricBlock extends StatelessWidget {
           const SizedBox(height: 2),
           TerminalText('ug/m3', size: 12, color: dim),
           const SizedBox(height: 10),
-          TerminalText(
-            '[${_bar(ratio, 14)}]',
-            size: 12,
-            weight: FontWeight.w900,
+          TerminalHazardBar(
+            value: ratio,
+            label: '${keyName}_BUS',
+            height: 14,
+            headerGap: 6,
           ),
         ],
       ),
     );
-  }
-
-  String _bar(double value, int length) {
-    final filled = (value * length).round().clamp(0, length);
-    return '${'▓' * filled}${'░' * (length - filled)}';
   }
 }
 
