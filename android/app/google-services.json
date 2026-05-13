@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "463368534427",
+    "project_id": "dustk-51e83",
+    "storage_bucket": "dustk-51e83.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:463368534427:android:50e92053f67e2ad6ad093e",
+        "android_client_info": {
+          "package_name": "com.example.dustk"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAjPcW1JqqFwdT5j4otYmh5Xwmo1qYgExA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
