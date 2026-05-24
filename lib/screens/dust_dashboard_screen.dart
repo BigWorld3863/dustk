@@ -10,7 +10,9 @@ import '../widgets/crt_widgets.dart';
 import '../widgets/dashboard_sections.dart';
 
 class DustDashboardScreen extends StatefulWidget {
-  const DustDashboardScreen({super.key});
+  const DustDashboardScreen({super.key, this.initialReading});
+
+  final DustReading? initialReading;
 
   @override
   State<DustDashboardScreen> createState() => _DustDashboardScreenState();
@@ -69,26 +71,47 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
   ];
 
   AirQualityRepository? _repository;
+  DustReading? _liveReading;
   bool _locating = true;
+  bool _refreshingLive = false;
   bool _exitDialogOpen = false;
   bool _debugMode = false;
+  int _refreshBlinkSeed = 0;
   int _debugReadingIndex = 0;
 
   AirQualityRepository get _airQualityRepository {
     return _repository ??= AirQualityRepository();
   }
 
+  @override
+  void initState() {
+    super.initState();
+    _liveReading = widget.initialReading;
+    _locating = widget.initialReading == null;
+  }
+
   Future<void> _refreshLocation() async {
-    setState(() => _locating = true);
+    DustReading? nextReading;
+    _refreshingLive = true;
     if (Firebase.apps.isNotEmpty) {
-      await _airQualityRepository.fetchFixedStation();
+      try {
+        nextReading = await _airQualityRepository.fetchFixedStation();
+      } catch (_) {
+        nextReading = _noSignalReading;
+      }
     } else {
       await Future<void>.delayed(const Duration(milliseconds: 650));
+      nextReading = _fallbackReading;
     }
     if (!mounted) {
       return;
     }
-    setState(() => _locating = false);
+    setState(() {
+      _liveReading = nextReading;
+      _refreshingLive = false;
+      _refreshBlinkSeed++;
+      _locating = false;
+    });
   }
 
   void _cycleGrade() {
@@ -128,16 +151,22 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
 
     return StreamBuilder<DustReading>(
       stream: stream,
+      initialData: widget.initialReading,
       builder: (context, snapshot) {
-        final liveReading = snapshot.hasError
+        final snapshotReading = snapshot.hasError
             ? _noSignalReading
             : snapshot.data ?? _fallbackReading;
+        if (!_refreshingLive && snapshot.hasData) {
+          _liveReading = snapshotReading;
+        }
+        final liveReading = _liveReading ?? snapshotReading;
         final reading = _debugMode
             ? _debugReadings[_debugReadingIndex]
             : liveReading;
         final locating =
             !_debugMode &&
-            (_locating || snapshot.connectionState == ConnectionState.waiting);
+            _locating &&
+            snapshot.connectionState == ConnectionState.waiting;
         return _buildThemedDashboard(context, reading, locating);
       },
     );
@@ -162,6 +191,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
           locating: locating,
           onRefresh: _refreshLocation,
           debugMode: _debugMode,
+          refreshBlinkSeed: _refreshBlinkSeed,
           onCycleGrade: _cycleGrade,
           onToggleDebugMode: _toggleDebugMode,
           onSelectGrade: _selectGrade,
@@ -365,12 +395,81 @@ class _ExitDialogButton extends StatelessWidget {
   }
 }
 
-class _DashboardFrame extends StatelessWidget {
+class _RefreshBlinkOverlay extends StatefulWidget {
+  const _RefreshBlinkOverlay({required this.seed});
+
+  final int seed;
+
+  @override
+  State<_RefreshBlinkOverlay> createState() => _RefreshBlinkOverlayState();
+}
+
+class _RefreshBlinkOverlayState extends State<_RefreshBlinkOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _opacity;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 260),
+    );
+    _opacity = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 0, end: 0.13).chain(
+          CurveTween(curve: Curves.easeOut),
+        ),
+        weight: 34,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 0.13, end: 0).chain(
+          CurveTween(curve: Curves.easeIn),
+        ),
+        weight: 66,
+      ),
+    ]).animate(_controller);
+  }
+
+  @override
+  void didUpdateWidget(covariant _RefreshBlinkOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.seed != oldWidget.seed && widget.seed > 0) {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _opacity,
+        builder: (context, _) {
+          return ColoredBox(
+            color: accent.withValues(alpha: _opacity.value),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _DashboardFrame extends StatefulWidget {
   const _DashboardFrame({
     required this.reading,
     required this.locating,
     required this.onRefresh,
     required this.debugMode,
+    required this.refreshBlinkSeed,
     required this.onCycleGrade,
     required this.onToggleDebugMode,
     required this.onSelectGrade,
@@ -380,9 +479,23 @@ class _DashboardFrame extends StatelessWidget {
   final bool locating;
   final Future<void> Function() onRefresh;
   final bool debugMode;
+  final int refreshBlinkSeed;
   final VoidCallback onCycleGrade;
   final VoidCallback onToggleDebugMode;
   final ValueChanged<AirGrade> onSelectGrade;
+
+  @override
+  State<_DashboardFrame> createState() => _DashboardFrameState();
+}
+
+class _DashboardFrameState extends State<_DashboardFrame> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -390,6 +503,9 @@ class _DashboardFrame extends StatelessWidget {
       body: Stack(
         children: [
           const Positioned.fill(child: CrtBackdrop()),
+          Positioned.fill(
+            child: _RefreshBlinkOverlay(seed: widget.refreshBlinkSeed),
+          ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -398,57 +514,58 @@ class _DashboardFrame extends StatelessWidget {
                   builder: (context, constraints) {
                     final compact = constraints.maxHeight < 720;
 
-                    return RefreshIndicator(
-                      onRefresh: onRefresh,
-                      color: Theme.of(context).colorScheme.primary,
-                      backgroundColor: terminalBlack,
-                      displacement: 24,
-                      edgeOffset: 6,
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(
-                          parent: BouncingScrollPhysics(),
-                        ),
+                    return _CancelablePullRefresh(
+                      onRefresh: widget.onRefresh,
+                      scrollController: _scrollController,
+                      child: ListView(
+                        controller: _scrollController,
+                        physics: const ClampingScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(
                           16,
                           compact ? 14 : 18,
                           16,
                           18,
                         ),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight - 36,
+                        children: [
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight - 36,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                TerminalHeader(
+                                  reading: widget.reading,
+                                  locating: widget.locating,
+                                ),
+                                const TerminalRule(
+                                  label: 'KERNEL AIR QUALITY MODULE',
+                                ),
+                                StatusKernel(
+                                  reading: widget.reading,
+                                  compact: compact,
+                                ),
+                                const SizedBox(height: 12),
+                                DustMetrics(reading: widget.reading),
+                                const SizedBox(height: 12),
+                                TerminalMascot(grade: widget.reading.grade),
+                                const SizedBox(height: 12),
+                                GradeCommandRow(
+                                  selected: widget.reading.grade,
+                                  onSelected: widget.onSelectGrade,
+                                ),
+                                const SizedBox(height: 12),
+                                KernelLog(
+                                  reading: widget.reading,
+                                  locating: widget.locating,
+                                  debugMode: widget.debugMode,
+                                  onCycle: widget.onCycleGrade,
+                                  onModeToggle: widget.onToggleDebugMode,
+                                ),
+                              ],
+                            ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              TerminalHeader(
-                                reading: reading,
-                                locating: locating,
-                              ),
-                              const TerminalRule(
-                                label: 'KERNEL AIR QUALITY MODULE',
-                              ),
-                              StatusKernel(reading: reading, compact: compact),
-                              const SizedBox(height: 12),
-                              DustMetrics(reading: reading),
-                              const SizedBox(height: 12),
-                              TerminalMascot(grade: reading.grade),
-                              const SizedBox(height: 12),
-                              GradeCommandRow(
-                                selected: reading.grade,
-                                onSelected: onSelectGrade,
-                              ),
-                              const SizedBox(height: 12),
-                              KernelLog(
-                                reading: reading,
-                                locating: locating,
-                                debugMode: debugMode,
-                                onCycle: onCycleGrade,
-                                onModeToggle: onToggleDebugMode,
-                              ),
-                            ],
-                          ),
-                        ),
+                        ],
                       ),
                     );
                   },
@@ -458,6 +575,138 @@ class _DashboardFrame extends StatelessWidget {
           ),
           const Positioned.fill(child: CrtOverlay()),
         ],
+      ),
+    );
+  }
+}
+
+class _CancelablePullRefresh extends StatefulWidget {
+  const _CancelablePullRefresh({
+    required this.child,
+    required this.onRefresh,
+    required this.scrollController,
+  });
+
+  final Widget child;
+  final Future<void> Function() onRefresh;
+  final ScrollController scrollController;
+
+  @override
+  State<_CancelablePullRefresh> createState() => _CancelablePullRefreshState();
+}
+
+class _CancelablePullRefreshState extends State<_CancelablePullRefresh> {
+  static const double _triggerDistance = 64;
+
+  double _pullDistance = 0;
+  bool _refreshing = false;
+
+  bool get _atTop {
+    if (!widget.scrollController.hasClients) {
+      return true;
+    }
+
+    return widget.scrollController.position.pixels <= 0;
+  }
+
+  Future<void> _finishPull() async {
+    final shouldRefresh = _pullDistance >= _triggerDistance && !_refreshing;
+    setState(() => _pullDistance = 0);
+
+    if (!shouldRefresh) {
+      return;
+    }
+
+    setState(() => _refreshing = true);
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) {
+        setState(() => _refreshing = false);
+      }
+    }
+  }
+
+  void _handlePointerMove(PointerMoveEvent event) {
+    if (_refreshing) {
+      return;
+    }
+
+    if (_atTop && event.delta.dy > 0) {
+      setState(() {
+        _pullDistance = (_pullDistance + event.delta.dy * 0.55).clamp(
+          0,
+          _triggerDistance,
+        );
+      });
+      return;
+    }
+
+    if (_pullDistance > 0 && event.delta.dy < 0) {
+      setState(() {
+        _pullDistance = (_pullDistance + event.delta.dy * 0.9).clamp(
+          0,
+          _triggerDistance,
+        );
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = (_pullDistance / _triggerDistance).clamp(0.0, 1.0);
+    final indicatorVisible = _pullDistance > 1 || _refreshing;
+
+    return Listener(
+      onPointerMove: _handlePointerMove,
+      onPointerUp: (_) => _finishPull(),
+      onPointerCancel: (_) => _finishPull(),
+      child: Stack(
+        children: [
+          AbsorbPointer(
+            absorbing: _pullDistance > 0 || _refreshing,
+            child: widget.child,
+          ),
+          Positioned(
+            top: 8 + (_refreshing ? 24 : 24 * progress),
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: indicatorVisible ? 1 : 0,
+                duration: const Duration(milliseconds: 90),
+                child: _PullRefreshIndicator(
+                  progress: _refreshing ? 1 : progress,
+                  refreshing: _refreshing,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PullRefreshIndicator extends StatelessWidget {
+  const _PullRefreshIndicator({
+    required this.progress,
+    required this.refreshing,
+  });
+
+  final double progress;
+  final bool refreshing;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+
+    return Center(
+      child: RefreshProgressIndicator(
+        value: refreshing ? null : progress,
+        color: accent,
+        backgroundColor: terminalBlack,
+        strokeWidth: 2.4,
       ),
     );
   }

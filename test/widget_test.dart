@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('shows the dust dashboard shell', (tester) async {
     await tester.pumpWidget(const DustkApp());
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
     expect(find.text('DUSTK FIELD MONITOR'), findsOneWidget);

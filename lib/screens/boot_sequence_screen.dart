@@ -1,7 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
 
+import '../data/air_quality_repository.dart';
+import '../models/air_grade.dart';
+import '../models/dust_reading.dart';
 import '../theme/terminal_theme.dart';
 import '../widgets/crt_widgets.dart';
 import 'dust_dashboard_screen.dart';
@@ -14,63 +18,136 @@ class BootSequenceScreen extends StatefulWidget {
 }
 
 class _BootSequenceScreenState extends State<BootSequenceScreen> {
-  static const _bootCommand =
-      '> boot /dev/dust-sensor --kor --no-ads --fast-read';
+  static const _bootCommand = '> boot /dev/dust-sensor --kor';
 
   String _typedCommand = '';
   bool _showSensorLog = false;
   bool _showKernelLog = false;
   bool _bootComplete = false;
+  bool _bootFailed = false;
+  bool _booting = false;
+  bool _readyToTransition = false;
+  DustReading? _initialReading;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_runBootSequence());
+    _startBoot();
   }
 
-  Future<void> _runBootSequence() async {
-    await Future<void>.delayed(const Duration(milliseconds: 280));
+  void _startBoot() {
+    if (_booting) {
+      return;
+    }
+
+    setState(() {
+      _typedCommand = '';
+      _showSensorLog = false;
+      _showKernelLog = false;
+      _bootComplete = false;
+      _bootFailed = false;
+      _readyToTransition = false;
+    });
+    unawaited(_runBootAnimation());
+    unawaited(_completeWhenReady());
+  }
+
+  Future<void> _runBootAnimation() async {
+    await Future<void>.delayed(const Duration(milliseconds: 90));
     for (var i = 0; i <= _bootCommand.length; i++) {
       if (!mounted) {
         return;
       }
+      if (_readyToTransition) {
+        return;
+      }
       setState(() => _typedCommand = _bootCommand.substring(0, i));
-      await Future<void>.delayed(const Duration(milliseconds: 24));
+      await Future<void>.delayed(const Duration(milliseconds: 12));
     }
+  }
 
-    await Future<void>.delayed(const Duration(milliseconds: 220));
+  Future<void> _completeWhenReady() async {
+    _booting = true;
+    final initialReading = await _loadInitialReading();
     if (!mounted) {
       return;
     }
-    setState(() => _showSensorLog = true);
+    _booting = false;
+    setState(() {
+      _readyToTransition = true;
+      _typedCommand = _bootCommand;
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    if (!mounted) {
+      return;
+    }
 
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (initialReading == null) {
+      setState(() {
+        _bootFailed = true;
+        _showSensorLog = true;
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      if (!mounted) {
+        return;
+      }
+      setState(() => _showKernelLog = true);
+      return;
+    }
+
+    setState(() {
+      _initialReading = initialReading;
+      _showSensorLog = true;
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 100));
     if (!mounted) {
       return;
     }
     setState(() => _showKernelLog = true);
-
-    await Future<void>.delayed(const Duration(milliseconds: 520));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
     if (!mounted) {
       return;
     }
     setState(() => _bootComplete = true);
   }
 
+  Future<DustReading?> _loadInitialReading() async {
+    DustReading? reading;
+    await Future.wait([
+      Future<void>.delayed(const Duration(milliseconds: 850)),
+      () async {
+        try {
+          reading = Firebase.apps.isEmpty
+              ? _fallbackReading
+              : await AirQualityRepository().fetchFixedStation();
+        } catch (_) {
+          reading = null;
+        }
+      }(),
+    ]);
+
+    return reading;
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 520),
-      reverseDuration: const Duration(milliseconds: 220),
+      duration: const Duration(milliseconds: 260),
+      reverseDuration: const Duration(milliseconds: 140),
       switchInCurve: Curves.easeOut,
       switchOutCurve: Curves.easeIn,
       child: _bootComplete
-          ? const DustDashboardScreen(key: ValueKey('dashboard'))
+          ? DustDashboardScreen(
+              key: const ValueKey('dashboard'),
+              initialReading: _initialReading,
+            )
           : _BootTerminalFrame(
               key: const ValueKey('boot'),
               typedCommand: _typedCommand,
               showSensorLog: _showSensorLog,
               showKernelLog: _showKernelLog,
+              bootFailed: _bootFailed,
+              onRetry: _startBoot,
               cursor: _cursor,
             ),
       transitionBuilder: (child, animation) {
@@ -80,18 +157,31 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
   }
 }
 
+const _fallbackReading = DustReading(
+  pm10: 0,
+  pm25: 0,
+  grade: AirGrade.normal,
+  stationName: 'YANGCHEON NODE',
+  locationLabel: 'SEOUL / GPS PENDING',
+  updatedAt: 'SYNC_WAIT',
+);
+
 class _BootTerminalFrame extends StatelessWidget {
   const _BootTerminalFrame({
     super.key,
     required this.typedCommand,
     required this.showSensorLog,
     required this.showKernelLog,
+    required this.bootFailed,
+    required this.onRetry,
     required this.cursor,
   });
 
   final String typedCommand;
   final bool showSensorLog;
   final bool showKernelLog;
+  final bool bootFailed;
+  final VoidCallback onRetry;
   final String cursor;
 
   @override
@@ -124,23 +214,37 @@ class _BootTerminalFrame extends StatelessWidget {
                       ),
                       const SizedBox(height: 18),
                       if (showSensorLog)
-                        const TerminalText(
-                          '[ OK ] sensor bus mounted',
+                        TerminalText(
+                          bootFailed
+                              ? '[ FAIL ] sensor signal lost'
+                              : '[ OK ] sensor bus mounted',
                           size: 12,
                           color: terminalDim,
                         ),
                       if (showKernelLog)
-                        const TerminalText(
-                          '[ OK ] no advertisement daemon found',
+                        TerminalText(
+                          bootFailed
+                              ? '[ FAIL ] data relay unstable'
+                              : '[ OK ] location scanner linked',
                           size: 12,
                           color: terminalDim,
                         ),
                       const Spacer(),
-                      const TerminalText(
-                        'INITIALIZING FIELD MONITOR...',
-                        size: 12,
-                        color: terminalDim,
-                      ),
+                      if (bootFailed) ...[
+                        const TerminalText(
+                          '네트워크 연결 상태 확인 후 재시도하세요.',
+                          size: 13,
+                          color: terminalDim,
+                          weight: FontWeight.w800,
+                        ),
+                        const SizedBox(height: 12),
+                        _BootRetryButton(onTap: onRetry),
+                      ] else
+                        const TerminalText(
+                          'INITIALIZING FIELD MONITOR...',
+                          size: 12,
+                          color: terminalDim,
+                        ),
                     ],
                   ),
                 ),
@@ -149,6 +253,38 @@ class _BootTerminalFrame extends StatelessWidget {
           ),
           const Positioned.fill(child: CrtOverlay()),
         ],
+      ),
+    );
+  }
+}
+
+class _BootRetryButton extends StatelessWidget {
+  const _BootRetryButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 38,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border.all(color: terminalDim),
+            color: terminalDim.withValues(alpha: 0.08),
+          ),
+          child: const TerminalText(
+            'RETRY',
+            size: 12,
+            color: terminalDim,
+            weight: FontWeight.w900,
+            glow: true,
+          ),
+        ),
       ),
     );
   }
