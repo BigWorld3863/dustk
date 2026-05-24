@@ -582,14 +582,16 @@ class KernelLog extends StatelessWidget {
     super.key,
     required this.reading,
     required this.locating,
+    required this.debugMode,
     required this.onCycle,
-    required this.onRefresh,
+    required this.onModeToggle,
   });
 
   final DustReading reading;
   final bool locating;
+  final bool debugMode;
   final VoidCallback onCycle;
-  final VoidCallback onRefresh;
+  final VoidCallback onModeToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -608,7 +610,7 @@ class KernelLog extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           TerminalText(
-            '[0001.42] gpsd: ${locating ? 'probing nearest coordinate...' : 'coordinate lock acquired'}',
+            '[0001.42] mode: ${debugMode ? 'debug simulation active' : 'live firestore feed'}',
             size: 12,
             color: dim,
           ),
@@ -618,7 +620,7 @@ class KernelLog extends StatelessWidget {
             color: dim,
           ),
           TerminalText(
-            '[0001.61] kernel: no advertisement daemon found',
+            '[0001.61] kernel: ${debugMode ? 'cycle_state enabled' : 'cycle_state locked'}',
             size: 12,
             color: dim,
           ),
@@ -629,13 +631,14 @@ class KernelLog extends StatelessWidget {
                 child: TerminalActionButton(
                   label: 'F1 CYCLE_STATE',
                   onTap: onCycle,
+                  enabled: debugMode,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: TerminalActionButton(
-                  label: 'F5 GPS_RESCAN',
-                  onTap: onRefresh,
+                  label: debugMode ? 'F5 LIVE_MODE' : 'F5 DEBUG_MODE',
+                  onTap: onModeToggle,
                 ),
               ),
             ],
@@ -651,25 +654,34 @@ class TerminalActionButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onTap,
+    this.enabled = true,
   });
 
   final String label;
   final VoidCallback onTap;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
+    final dim = dimForTerminalColor(accent);
+    final color = enabled ? accent : dim;
 
     return InkWell(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       child: Container(
         height: 38,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          border: Border.all(color: dimForTerminalColor(accent)),
-          color: accent.withValues(alpha: 0.08),
+          border: Border.all(color: color),
+          color: color.withValues(alpha: enabled ? 0.08 : 0.03),
         ),
-        child: TerminalText(label, size: 12, weight: FontWeight.w900),
+        child: TerminalText(
+          enabled ? label : '${label}_LOCK',
+          size: 12,
+          color: color,
+          weight: FontWeight.w900,
+        ),
       ),
     );
   }

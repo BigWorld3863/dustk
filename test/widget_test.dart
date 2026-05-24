@@ -9,8 +9,8 @@ void main() {
 
     expect(find.text('DUSTK FIELD MONITOR'), findsOneWidget);
     expect(find.text('/proc/dustk/current_state'), findsOneWidget);
-    expect(find.text('MASK_REQUIRED'), findsOneWidget);
-    expect(find.textContaining('나쁨'), findsWidgets);
+    expect(find.text('NORMAL_WATCH'), findsOneWidget);
+    expect(find.textContaining('보통'), findsWidgets);
     expect(find.text('미세먼지'), findsOneWidget);
     expect(find.text('초미세먼지'), findsOneWidget);
     expect(find.text('FIELD LOG'), findsOneWidget);
