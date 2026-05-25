@@ -4,6 +4,8 @@ class DustReading {
   const DustReading({
     required this.pm10,
     required this.pm25,
+    this.pm10Valid = true,
+    this.pm25Valid = true,
     required this.grade,
     required this.stationName,
     required this.locationLabel,
@@ -12,6 +14,8 @@ class DustReading {
 
   final int pm10;
   final int pm25;
+  final bool pm10Valid;
+  final bool pm25Valid;
   final AirGrade grade;
   final String stationName;
   final String locationLabel;

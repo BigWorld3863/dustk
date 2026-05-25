@@ -68,6 +68,15 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
       locationLabel: 'SIMULATION MODE',
       updatedAt: 'DEBUG',
     ),
+    DustReading(
+      pm10: 38,
+      pm25: 0,
+      pm25Valid: false,
+      grade: AirGrade.sensorError,
+      stationName: 'DEBUG SENSOR NODE',
+      locationLabel: 'SIMULATION MODE',
+      updatedAt: 'DEBUG',
+    ),
   ];
 
   AirQualityRepository? _repository;

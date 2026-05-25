@@ -100,9 +100,9 @@ class StatusKernel extends StatelessWidget {
     final grade = reading.grade;
     final accent = Theme.of(context).colorScheme.primary;
     final dim = dimForTerminalColor(accent);
-    final hazard = math
-        .max(reading.pm10 / 150, reading.pm25 / 75)
-        .clamp(0.0, 1.0);
+    final pm10Ratio = reading.pm10Valid ? reading.pm10 / 150 : 0.0;
+    final pm25Ratio = reading.pm25Valid ? reading.pm25 / 75 : 0.0;
+    final hazard = math.max(pm10Ratio, pm25Ratio).clamp(0.0, 1.0);
 
     return TerminalPanel(
       emphasis: true,
@@ -135,7 +135,7 @@ class StatusKernel extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     TerminalText(
-                      'STATE_KR=${grade.label}',
+                      'STATE_KR=${grade.stateLabel}',
                       size: 13,
                       color: accent,
                       weight: FontWeight.w800,
@@ -293,6 +293,7 @@ class TerminalStatusStamp extends StatelessWidget {
       AirGrade.normal => 'assets/images/icon_02.png',
       AirGrade.bad => 'assets/images/icon_03.png',
       AirGrade.critical => 'assets/images/icon_04.png',
+      AirGrade.sensorError => 'assets/images/icon_05.png',
     };
 
     return Container(
@@ -341,6 +342,7 @@ class DustMetrics extends StatelessWidget {
             title: '미세먼지',
             keyName: 'PM10',
             value: reading.pm10,
+            valid: reading.pm10Valid,
             limit: 150,
           ),
         ),
@@ -350,6 +352,7 @@ class DustMetrics extends StatelessWidget {
             title: '초미세먼지',
             keyName: 'PM2.5',
             value: reading.pm25,
+            valid: reading.pm25Valid,
             limit: 75,
           ),
         ),
@@ -364,19 +367,21 @@ class DustMetricBlock extends StatelessWidget {
     required this.title,
     required this.keyName,
     required this.value,
+    required this.valid,
     required this.limit,
   });
 
   final String title;
   final String keyName;
   final int value;
+  final bool valid;
   final int limit;
 
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
     final dim = dimForTerminalColor(accent);
-    final ratio = (value / limit).clamp(0.0, 1.0);
+    final ratio = valid ? (value / limit).clamp(0.0, 1.0) : 0.0;
 
     return TerminalPanel(
       child: Column(
@@ -405,7 +410,7 @@ class DustMetricBlock extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: TerminalText(
-              value.toString().padLeft(3, '0'),
+              valid ? value.toString().padLeft(3, '0') : '???',
               size: 46,
               weight: FontWeight.w900,
               glow: true,
@@ -486,6 +491,12 @@ class TerminalMascot extends StatelessWidget {
       r'''
   -_-
  |[o]|
+  | |
+''',
+    AirGrade.sensorError =>
+      r'''
+  -_-
+ |[?]|
   | |
 ''',
     AirGrade.bad =>

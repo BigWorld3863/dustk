@@ -44,16 +44,27 @@ class AirQualityRepository {
     final pm25 = _map(pollutants['pm25']);
     final pm10Value = _intValue(pm10['value']);
     final pm25Value = _intValue(pm25['value']);
-    final grade = _gradeFromPollutants(pm10, pm25, pm10Value, pm25Value);
+    final pm10Valid = _isOkStatus(pm10['status']);
+    final pm25Valid = _isOkStatus(pm25['status']);
+    final grade = pm10Valid && pm25Valid
+        ? _gradeFromPollutants(pm10, pm25, pm10Value, pm25Value)
+        : AirGrade.sensorError;
 
     return DustReading(
       pm10: pm10Value,
       pm25: pm25Value,
+      pm10Valid: pm10Valid,
+      pm25Valid: pm25Valid,
       grade: grade,
       stationName: _stringValue(data['stationName']) ?? 'UNKNOWN STATION',
       locationLabel: _stringValue(data['sidoName']) ?? 'UNKNOWN AREA',
       updatedAt: _currentTimeText(),
     );
+  }
+
+  bool _isOkStatus(Object? value) {
+    final status = _stringValue(value);
+    return status == null || status.toLowerCase() == 'ok';
   }
 
   AirGrade _gradeFromPollutants(

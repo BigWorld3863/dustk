@@ -10,12 +10,14 @@ const terminalAmber = Color(0xFFFFD36D);
 const terminalBlue = Color(0xFF57C7FF);
 const terminalOrange = Color(0xFFFF9B42);
 const terminalRed = Color(0xFFFF4A3D);
+const terminalSilver = Color(0xFFD5DDD2);
 
 Color colorForAirGrade(AirGrade grade) => switch (grade) {
   AirGrade.clear => terminalBlue,
   AirGrade.normal => terminalGreen,
   AirGrade.bad => terminalOrange,
   AirGrade.critical => terminalRed,
+  AirGrade.sensorError => terminalSilver,
 };
 
 Color dimForTerminalColor(Color color) {
