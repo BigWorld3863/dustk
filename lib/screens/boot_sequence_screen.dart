@@ -112,21 +112,13 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
   }
 
   Future<DustReading?> _loadInitialReading() async {
-    DustReading? reading;
-    await Future.wait([
-      Future<void>.delayed(const Duration(milliseconds: 850)),
-      () async {
-        try {
-          reading = Firebase.apps.isEmpty
-              ? _fallbackReading
-              : await AirQualityRepository().fetchFixedStation();
-        } catch (_) {
-          reading = null;
-        }
-      }(),
-    ]);
-
-    return reading;
+    try {
+      return Firebase.apps.isEmpty
+          ? _fallbackReading
+          : await AirQualityRepository().fetchNearestStation();
+    } catch (_) {
+      return null;
+    }
   }
 
   @override

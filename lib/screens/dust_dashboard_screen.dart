@@ -104,7 +104,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
     _refreshingLive = true;
     if (Firebase.apps.isNotEmpty) {
       try {
-        nextReading = await _airQualityRepository.fetchFixedStation();
+        nextReading = await _airQualityRepository.fetchNearestStation();
       } catch (_) {
         nextReading = _noSignalReading;
       }
@@ -154,9 +154,10 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final stream = Firebase.apps.isEmpty
+    final stationCode = _liveReading?.stationCode;
+    final stream = Firebase.apps.isEmpty || stationCode == null
         ? Stream<DustReading>.value(_fallbackReading)
-        : _airQualityRepository.watchFixedStation();
+        : _airQualityRepository.watchStation(stationCode);
 
     return StreamBuilder<DustReading>(
       stream: stream,

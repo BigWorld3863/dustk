@@ -2,6 +2,7 @@ import 'air_grade.dart';
 
 class DustReading {
   const DustReading({
+    this.stationCode = '',
     required this.pm10,
     required this.pm25,
     this.pm10Valid = true,
@@ -12,6 +13,7 @@ class DustReading {
     required this.updatedAt,
   });
 
+  final String stationCode;
   final int pm10;
   final int pm25;
   final bool pm10Valid;

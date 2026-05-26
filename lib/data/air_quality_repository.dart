@@ -2,30 +2,46 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/air_grade.dart';
 import '../models/dust_reading.dart';
+import 'station_locator.dart';
 
 class AirQualityRepository {
-  AirQualityRepository({FirebaseFirestore? firestore})
-    : _firestore = firestore ?? FirebaseFirestore.instance;
+  AirQualityRepository({FirebaseFirestore? firestore, StationLocator? locator})
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _locator = locator ?? StationLocator(firestore: firestore);
 
   static const fixedStationCode = '111301';
 
   final FirebaseFirestore _firestore;
+  final StationLocator _locator;
 
   Stream<DustReading> watchFixedStation() {
+    return watchStation(fixedStationCode);
+  }
+
+  Future<DustReading> fetchFixedStation() async {
+    return fetchStation(fixedStationCode);
+  }
+
+  Stream<DustReading> watchStation(String stationCode) {
     return _firestore
         .collection('airQualityLatest')
-        .doc(fixedStationCode)
+        .doc(stationCode)
         .snapshots(includeMetadataChanges: true)
         .map(_readingFromSnapshot);
   }
 
-  Future<DustReading> fetchFixedStation() async {
+  Future<DustReading> fetchStation(String stationCode) async {
     final snapshot = await _firestore
         .collection('airQualityLatest')
-        .doc(fixedStationCode)
+        .doc(stationCode)
         .get();
 
     return _readingFromSnapshot(snapshot);
+  }
+
+  Future<DustReading> fetchNearestStation() async {
+    final station = await _locator.findNearestStation();
+    return fetchStation(station.stationCode);
   }
 
   DustReading _readingFromSnapshot(
@@ -51,6 +67,7 @@ class AirQualityRepository {
         : AirGrade.sensorError;
 
     return DustReading(
+      stationCode: _stringValue(data['stationCode']) ?? snapshot.id,
       pm10: pm10Value,
       pm25: pm25Value,
       pm10Valid: pm10Valid,
