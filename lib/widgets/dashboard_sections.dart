@@ -12,15 +12,23 @@ class TerminalHeader extends StatelessWidget {
     super.key,
     required this.reading,
     required this.locating,
+    required this.verifyingLocation,
   });
 
   final DustReading reading;
   final bool locating;
+  final bool verifyingLocation;
 
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
     final dim = dimForTerminalColor(accent);
+    final gpsStatus = locating
+        ? 'GPS:PROBING'
+        : verifyingLocation
+        ? 'GPS:VERIFYING'
+        : 'GPS:LOCKED';
+    final gpsColor = locating || verifyingLocation ? terminalAmber : accent;
 
     return TerminalPanel(
       child: Column(
@@ -38,9 +46,9 @@ class TerminalHeader extends StatelessWidget {
                 ),
               ),
               TerminalText(
-                locating ? 'GPS:PROBING' : 'GPS:LOCKED',
+                gpsStatus,
                 size: 12,
-                color: locating ? terminalAmber : accent,
+                color: gpsColor,
                 weight: FontWeight.w800,
               ),
             ],

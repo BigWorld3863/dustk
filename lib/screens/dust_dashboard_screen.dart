@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
 
+import '../data/air_quality_cache_store.dart';
 import '../data/air_quality_repository.dart';
+import '../data/network_status.dart';
 import '../models/air_grade.dart';
 import '../models/dust_reading.dart';
 import '../theme/terminal_theme.dart';
@@ -85,8 +89,10 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
   bool _refreshingLive = false;
   bool _exitDialogOpen = false;
   bool _debugMode = false;
+  bool _verifyingLocation = false;
   int _refreshBlinkSeed = 0;
   int _debugReadingIndex = 0;
+  bool _backgroundCorrectionStarted = false;
 
   AirQualityRepository get _airQualityRepository {
     return _repository ??= AirQualityRepository();
@@ -97,30 +103,129 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
     super.initState();
     _liveReading = widget.initialReading;
     _locating = widget.initialReading == null;
+    _verifyingLocation = Firebase.apps.isNotEmpty;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startBackgroundLocationCorrection();
+    });
   }
 
   Future<void> _refreshLocation() async {
-    DustReading? nextReading;
     _refreshingLive = true;
+    final minimumRefresh = Future<void>.delayed(
+      const Duration(seconds: 2),
+    );
     if (Firebase.apps.isNotEmpty) {
       try {
-        nextReading = await _airQualityRepository.fetchNearestStation();
+        if (!await const NetworkStatus().isConnected) {
+          throw StateError('Network unavailable.');
+        }
+
+        final currentStationCode = _liveReading?.stationCode;
+        if (currentStationCode == null) {
+          final nextReading = await _airQualityRepository.fetchNearestStation();
+          await minimumRefresh;
+          await _applyLiveReading(nextReading, blink: true);
+        } else {
+          final correctionFuture = _airQualityRepository.fetchNearestStation();
+          final currentReading = await _airQualityRepository.fetchStation(
+            currentStationCode,
+          );
+          await minimumRefresh;
+          await _applyLiveReading(currentReading, blink: true);
+          unawaited(_applyRefreshCorrection(correctionFuture));
+        }
       } catch (_) {
-        nextReading = _noSignalReading;
+        await minimumRefresh;
+        await _applyLiveReading(_noSignalReading, blink: true);
       }
     } else {
       await Future<void>.delayed(const Duration(milliseconds: 650));
-      nextReading = _fallbackReading;
+      await minimumRefresh;
+      await _applyLiveReading(_fallbackReading, blink: true);
     }
+  }
+
+  Future<void> _applyLiveReading(
+    DustReading nextReading, {
+    required bool blink,
+  }) async {
+    if (Firebase.apps.isNotEmpty && nextReading != _noSignalReading) {
+      await const AirQualityCacheStore().saveLastReading(nextReading);
+    }
+
     if (!mounted) {
       return;
     }
+
     setState(() {
       _liveReading = nextReading;
       _refreshingLive = false;
-      _refreshBlinkSeed++;
+      if (blink) {
+        _refreshBlinkSeed++;
+      }
       _locating = false;
+      _verifyingLocation = false;
     });
+  }
+
+  Future<void> _applyRefreshCorrection(
+    Future<DustReading> correctionFuture,
+  ) async {
+    try {
+      final correctedReading = await correctionFuture;
+      if (!mounted || _debugMode) {
+        return;
+      }
+
+      if (!_isSameReading(_liveReading, correctedReading)) {
+        await _applyLiveReading(correctedReading, blink: true);
+      } else {
+        await const AirQualityCacheStore().saveLastReading(correctedReading);
+      }
+    } catch (_) {
+      // The visible refresh already succeeded for the current station.
+    }
+  }
+
+  Future<void> _startBackgroundLocationCorrection() async {
+    if (_backgroundCorrectionStarted || Firebase.apps.isEmpty) {
+      return;
+    }
+
+    _backgroundCorrectionStarted = true;
+    try {
+      if (!await const NetworkStatus().isConnected) {
+        throw StateError('Network unavailable.');
+      }
+
+      final nextReading = await _airQualityRepository.fetchNearestStation();
+      await const AirQualityCacheStore().saveLastReading(nextReading);
+      if (!mounted || _debugMode) {
+        return;
+      }
+
+      final previousReading = _liveReading;
+      if (!_isSameReading(previousReading, nextReading)) {
+        setState(() {
+          _liveReading = nextReading;
+          _refreshBlinkSeed++;
+          _locating = false;
+          _verifyingLocation = false;
+        });
+      } else {
+        setState(() {
+          _locating = false;
+          _verifyingLocation = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _locating = false;
+          _verifyingLocation = false;
+        });
+      }
+    }
   }
 
   void _cycleGrade() {
@@ -164,10 +269,14 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
       initialData: widget.initialReading,
       builder: (context, snapshot) {
         final snapshotReading = snapshot.hasError
-            ? _noSignalReading
+            ? _liveReading ?? _noSignalReading
             : snapshot.data ?? _fallbackReading;
         if (!_refreshingLive && snapshot.hasData) {
+          final previousReading = _liveReading;
           _liveReading = snapshotReading;
+          if (!_isSameReading(previousReading, snapshotReading)) {
+            const AirQualityCacheStore().saveLastReading(snapshotReading);
+          }
         }
         final liveReading = _liveReading ?? snapshotReading;
         final reading = _debugMode
@@ -199,6 +308,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
         child: _DashboardFrame(
           reading: reading,
           locating: locating,
+          verifyingLocation: !_debugMode && _verifyingLocation,
           onRefresh: _refreshLocation,
           debugMode: _debugMode,
           refreshBlinkSeed: _refreshBlinkSeed,
@@ -208,6 +318,15 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
         ),
       ),
     );
+  }
+
+  bool _isSameReading(DustReading? first, DustReading second) {
+    return first?.stationCode == second.stationCode &&
+        first?.pm10 == second.pm10 &&
+        first?.pm25 == second.pm25 &&
+        first?.pm10Valid == second.pm10Valid &&
+        first?.pm25Valid == second.pm25Valid &&
+        first?.grade == second.grade;
   }
 
   Future<void> _handleBackPressed(Color accent) async {
@@ -477,6 +596,7 @@ class _DashboardFrame extends StatefulWidget {
   const _DashboardFrame({
     required this.reading,
     required this.locating,
+    required this.verifyingLocation,
     required this.onRefresh,
     required this.debugMode,
     required this.refreshBlinkSeed,
@@ -487,6 +607,7 @@ class _DashboardFrame extends StatefulWidget {
 
   final DustReading reading;
   final bool locating;
+  final bool verifyingLocation;
   final Future<void> Function() onRefresh;
   final bool debugMode;
   final int refreshBlinkSeed;
@@ -547,6 +668,8 @@ class _DashboardFrameState extends State<_DashboardFrame> {
                                 TerminalHeader(
                                   reading: widget.reading,
                                   locating: widget.locating,
+                                  verifyingLocation:
+                                      widget.verifyingLocation,
                                 ),
                                 const TerminalRule(
                                   label: 'KERNEL AIR QUALITY MODULE',

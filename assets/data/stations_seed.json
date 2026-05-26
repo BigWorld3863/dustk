@@ -1,0 +1,4034 @@
+﻿[
+    {
+        "stationCode":  "111121",
+        "stationName":  "중구",
+        "latitude":  37.564639,
+        "longitude":  126.975961
+    },
+    {
+        "stationCode":  "111122",
+        "stationName":  "한강대로",
+        "latitude":  37.549389,
+        "longitude":  126.971519
+    },
+    {
+        "stationCode":  "111123",
+        "stationName":  "종로구",
+        "latitude":  37.572024999999996,
+        "longitude":  127.005028
+    },
+    {
+        "stationCode":  "111124",
+        "stationName":  "청계천로",
+        "latitude":  37.56865,
+        "longitude":  126.998083
+    },
+    {
+        "stationCode":  "111125",
+        "stationName":  "종로",
+        "latitude":  37.570633,
+        "longitude":  126.996783
+    },
+    {
+        "stationCode":  "111131",
+        "stationName":  "용산구",
+        "latitude":  37.532057,
+        "longitude":  127.002371
+    },
+    {
+        "stationCode":  "111141",
+        "stationName":  "광진구",
+        "latitude":  37.544639,
+        "longitude":  127.095706
+    },
+    {
+        "stationCode":  "111142",
+        "stationName":  "성동구",
+        "latitude":  37.542036,
+        "longitude":  127.049685
+    },
+    {
+        "stationCode":  "111143",
+        "stationName":  "강변북로",
+        "latitude":  37.539283,
+        "longitude":  127.040943
+    },
+    {
+        "stationCode":  "111151",
+        "stationName":  "중랑구",
+        "latitude":  37.584953,
+        "longitude":  127.094283
+    },
+    {
+        "stationCode":  "111152",
+        "stationName":  "동대문구",
+        "latitude":  37.576169,
+        "longitude":  127.029642
+    },
+    {
+        "stationCode":  "111154",
+        "stationName":  "홍릉로",
+        "latitude":  37.580167,
+        "longitude":  127.044856
+    },
+    {
+        "stationCode":  "111161",
+        "stationName":  "성북구",
+        "latitude":  37.606667,
+        "longitude":  127.027264
+    },
+    {
+        "stationCode":  "111162",
+        "stationName":  "정릉로",
+        "latitude":  37.603593,
+        "longitude":  127.026007
+    },
+    {
+        "stationCode":  "111171",
+        "stationName":  "도봉구",
+        "latitude":  37.654278,
+        "longitude":  127.029333
+    },
+    {
+        "stationCode":  "111181",
+        "stationName":  "은평구",
+        "latitude":  37.6104714,
+        "longitude":  126.9335038
+    },
+    {
+        "stationCode":  "111191",
+        "stationName":  "서대문구",
+        "latitude":  37.593749,
+        "longitude":  126.949534
+    },
+    {
+        "stationCode":  "111201",
+        "stationName":  "마포구",
+        "latitude":  37.55561,
+        "longitude":  126.905457
+    },
+    {
+        "stationCode":  "111202",
+        "stationName":  "신촌로",
+        "latitude":  37.554936,
+        "longitude":  126.937619
+    },
+    {
+        "stationCode":  "111212",
+        "stationName":  "강서구",
+        "latitude":  37.544656,
+        "longitude":  126.835094
+    },
+    {
+        "stationCode":  "111213",
+        "stationName":  "공항대로",
+        "latitude":  37.562821,
+        "longitude":  126.826071
+    },
+    {
+        "stationCode":  "111221",
+        "stationName":  "구로구",
+        "latitude":  37.498498,
+        "longitude":  126.889692
+    },
+    {
+        "stationCode":  "111231",
+        "stationName":  "영등포구",
+        "latitude":  37.526339,
+        "longitude":  126.896256
+    },
+    {
+        "stationCode":  "111232",
+        "stationName":  "영등포로",
+        "latitude":  37.520222,
+        "longitude":  126.904967
+    },
+    {
+        "stationCode":  "111241",
+        "stationName":  "동작구",
+        "latitude":  37.480989,
+        "longitude":  126.971547
+    },
+    {
+        "stationCode":  "111242",
+        "stationName":  "동작대로 중앙차로",
+        "latitude":  37.489495,
+        "longitude":  126.982489
+    },
+    {
+        "stationCode":  "111251",
+        "stationName":  "관악구",
+        "latitude":  37.477837,
+        "longitude":  126.959128
+    },
+    {
+        "stationCode":  "111261",
+        "stationName":  "강남구",
+        "latitude":  37.515336,
+        "longitude":  127.049357
+    },
+    {
+        "stationCode":  "111262",
+        "stationName":  "서초구",
+        "latitude":  37.501783,
+        "longitude":  126.996573
+    },
+    {
+        "stationCode":  "111263",
+        "stationName":  "도산대로",
+        "latitude":  37.516083,
+        "longitude":  127.019694
+    },
+    {
+        "stationCode":  "111264",
+        "stationName":  "강남대로",
+        "latitude":  37.482867,
+        "longitude":  127.035621
+    },
+    {
+        "stationCode":  "111273",
+        "stationName":  "송파구",
+        "latitude":  37.502685,
+        "longitude":  127.092385
+    },
+    {
+        "stationCode":  "111274",
+        "stationName":  "강동구",
+        "latitude":  37.545089,
+        "longitude":  127.136806
+    },
+    {
+        "stationCode":  "111275",
+        "stationName":  "천호대로",
+        "latitude":  37.534035,
+        "longitude":  127.139172
+    },
+    {
+        "stationCode":  "111281",
+        "stationName":  "금천구",
+        "latitude":  37.452386,
+        "longitude":  126.908333
+    },
+    {
+        "stationCode":  "111282",
+        "stationName":  "시흥대로",
+        "latitude":  37.474899,
+        "longitude":  126.898657
+    },
+    {
+        "stationCode":  "111291",
+        "stationName":  "강북구",
+        "latitude":  37.64793,
+        "longitude":  127.011952
+    },
+    {
+        "stationCode":  "111301",
+        "stationName":  "양천구",
+        "latitude":  37.523286,
+        "longitude":  126.858689
+    },
+    {
+        "stationCode":  "111311",
+        "stationName":  "노원구",
+        "latitude":  37.657415,
+        "longitude":  127.067876
+    },
+    {
+        "stationCode":  "111312",
+        "stationName":  "화랑로",
+        "latitude":  37.617315,
+        "longitude":  127.07512
+    },
+    {
+        "stationCode":  "131111",
+        "stationName":  "신풍동",
+        "latitude":  37.283798,
+        "longitude":  127.010472
+    },
+    {
+        "stationCode":  "131112",
+        "stationName":  "인계동",
+        "latitude":  37.26334,
+        "longitude":  127.02863
+    },
+    {
+        "stationCode":  "131113",
+        "stationName":  "광교동",
+        "latitude":  37.29083,
+        "longitude":  127.064092
+    },
+    {
+        "stationCode":  "131114",
+        "stationName":  "영통동",
+        "latitude":  37.246927,
+        "longitude":  127.056315
+    },
+    {
+        "stationCode":  "131115",
+        "stationName":  "천천동",
+        "latitude":  37.284067,
+        "longitude":  126.979892
+    },
+    {
+        "stationCode":  "131116",
+        "stationName":  "경수대로(동수원)",
+        "latitude":  37.2778,
+        "longitude":  127.0306
+    },
+    {
+        "stationCode":  "131117",
+        "stationName":  "고색동",
+        "latitude":  37.252226,
+        "longitude":  126.976304
+    },
+    {
+        "stationCode":  "131119",
+        "stationName":  "호매실",
+        "latitude":  37.26894,
+        "longitude":  126.93609
+    },
+    {
+        "stationCode":  "131120",
+        "stationName":  "대왕판교로(백현동)",
+        "latitude":  37.3825762,
+        "longitude":  127.1027442
+    },
+    {
+        "stationCode":  "131121",
+        "stationName":  "단대동",
+        "latitude":  37.449479,
+        "longitude":  127.155512
+    },
+    {
+        "stationCode":  "131123",
+        "stationName":  "정자동",
+        "latitude":  37.36078,
+        "longitude":  127.11933
+    },
+    {
+        "stationCode":  "131124",
+        "stationName":  "수내동",
+        "latitude":  37.382662,
+        "longitude":  127.119103
+    },
+    {
+        "stationCode":  "131125",
+        "stationName":  "성남대로(모란역)",
+        "latitude":  37.4339,
+        "longitude":  127.1293
+    },
+    {
+        "stationCode":  "131126",
+        "stationName":  "복정동",
+        "latitude":  37.4563598,
+        "longitude":  127.1304652
+    },
+    {
+        "stationCode":  "131128",
+        "stationName":  "운중동",
+        "latitude":  37.390588,
+        "longitude":  127.077838
+    },
+    {
+        "stationCode":  "131129",
+        "stationName":  "상대원동",
+        "latitude":  37.433169,
+        "longitude":  127.164372
+    },
+    {
+        "stationCode":  "131131",
+        "stationName":  "의정부동",
+        "latitude":  37.735582,
+        "longitude":  127.040421
+    },
+    {
+        "stationCode":  "131132",
+        "stationName":  "의정부1동",
+        "latitude":  37.746355,
+        "longitude":  127.047652
+    },
+    {
+        "stationCode":  "131133",
+        "stationName":  "송산3동",
+        "latitude":  37.7481,
+        "longitude":  127.106
+    },
+    {
+        "stationCode":  "131141",
+        "stationName":  "안양8동",
+        "latitude":  37.384904,
+        "longitude":  126.931247
+    },
+    {
+        "stationCode":  "131142",
+        "stationName":  "부림동",
+        "latitude":  37.394327,
+        "longitude":  126.956859
+    },
+    {
+        "stationCode":  "131144",
+        "stationName":  "호계3동",
+        "latitude":  37.367722,
+        "longitude":  126.958989
+    },
+    {
+        "stationCode":  "131145",
+        "stationName":  "안양2동",
+        "latitude":  37.4051,
+        "longitude":  126.9178
+    },
+    {
+        "stationCode":  "131161",
+        "stationName":  "철산동",
+        "latitude":  37.476221,
+        "longitude":  126.86981
+    },
+    {
+        "stationCode":  "131163",
+        "stationName":  "소하동",
+        "latitude":  37.452158,
+        "longitude":  126.884909
+    },
+    {
+        "stationCode":  "131191",
+        "stationName":  "고잔동",
+        "latitude":  37.3221,
+        "longitude":  126.8305
+    },
+    {
+        "stationCode":  "131192",
+        "stationName":  "초지동",
+        "latitude":  37.315015,
+        "longitude":  126.755998
+    },
+    {
+        "stationCode":  "131193",
+        "stationName":  "본오동",
+        "latitude":  37.289237,
+        "longitude":  126.864488
+    },
+    {
+        "stationCode":  "131194",
+        "stationName":  "원곡동",
+        "latitude":  37.336667,
+        "longitude":  126.794167
+    },
+    {
+        "stationCode":  "131195",
+        "stationName":  "부곡동1",
+        "latitude":  37.332,
+        "longitude":  126.8611
+    },
+    {
+        "stationCode":  "131196",
+        "stationName":  "대부동",
+        "latitude":  37.2437,
+        "longitude":  126.5854
+    },
+    {
+        "stationCode":  "131197",
+        "stationName":  "호수동",
+        "latitude":  37.304889,
+        "longitude":  126.833521
+    },
+    {
+        "stationCode":  "131198",
+        "stationName":  "중앙대로(고잔동)",
+        "latitude":  37.316703,
+        "longitude":  126.82792
+    },
+    {
+        "stationCode":  "131201",
+        "stationName":  "별양동",
+        "latitude":  37.423889,
+        "longitude":  126.994512
+    },
+    {
+        "stationCode":  "131202",
+        "stationName":  "과천동",
+        "latitude":  37.448806,
+        "longitude":  127.002329
+    },
+    {
+        "stationCode":  "131211",
+        "stationName":  "교문동",
+        "latitude":  37.594755,
+        "longitude":  127.130141
+    },
+    {
+        "stationCode":  "131212",
+        "stationName":  "동구동",
+        "latitude":  37.6187,
+        "longitude":  127.1383
+    },
+    {
+        "stationCode":  "131222",
+        "stationName":  "부곡3동",
+        "latitude":  37.320048,
+        "longitude":  126.948907
+    },
+    {
+        "stationCode":  "131223",
+        "stationName":  "고천동",
+        "latitude":  37.3442,
+        "longitude":  126.969
+    },
+    {
+        "stationCode":  "131231",
+        "stationName":  "정왕동",
+        "latitude":  37.3468,
+        "longitude":  126.7401
+    },
+    {
+        "stationCode":  "131232",
+        "stationName":  "시화산단",
+        "latitude":  37.3367,
+        "longitude":  126.7246
+    },
+    {
+        "stationCode":  "131233",
+        "stationName":  "대야동",
+        "latitude":  37.4431,
+        "longitude":  126.7884
+    },
+    {
+        "stationCode":  "131234",
+        "stationName":  "목감동",
+        "latitude":  37.3857,
+        "longitude":  126.8619
+    },
+    {
+        "stationCode":  "131235",
+        "stationName":  "장현동",
+        "latitude":  37.3801,
+        "longitude":  126.8041
+    },
+    {
+        "stationCode":  "131236",
+        "stationName":  "서해안로",
+        "latitude":  37.354651,
+        "longitude":  126.709878
+    },
+    {
+        "stationCode":  "131237",
+        "stationName":  "배곧동",
+        "latitude":  37.373823,
+        "longitude":  126.73289
+    },
+    {
+        "stationCode":  "131241",
+        "stationName":  "금곡동",
+        "latitude":  37.6356,
+        "longitude":  127.2162
+    },
+    {
+        "stationCode":  "131242",
+        "stationName":  "오남읍",
+        "latitude":  37.698672,
+        "longitude":  127.204729
+    },
+    {
+        "stationCode":  "131243",
+        "stationName":  "별내동",
+        "latitude":  37.652924,
+        "longitude":  127.11586
+    },
+    {
+        "stationCode":  "131244",
+        "stationName":  "화도읍",
+        "latitude":  37.657822,
+        "longitude":  127.300702
+    },
+    {
+        "stationCode":  "131245",
+        "stationName":  "경춘로",
+        "latitude":  37.609158,
+        "longitude":  127.163109
+    },
+    {
+        "stationCode":  "131246",
+        "stationName":  "와부읍",
+        "latitude":  37.580842,
+        "longitude":  127.226766
+    },
+    {
+        "stationCode":  "131247",
+        "stationName":  "진접읍",
+        "latitude":  37.72627,
+        "longitude":  127.189881
+    },
+    {
+        "stationCode":  "131341",
+        "stationName":  "비전동",
+        "latitude":  36.9913,
+        "longitude":  127.1126
+    },
+    {
+        "stationCode":  "131342",
+        "stationName":  "안중",
+        "latitude":  36.9859,
+        "longitude":  126.9314
+    },
+    {
+        "stationCode":  "131343",
+        "stationName":  "평택항",
+        "latitude":  36.974605,
+        "longitude":  126.84554
+    },
+    {
+        "stationCode":  "131344",
+        "stationName":  "송북동",
+        "latitude":  37.081564,
+        "longitude":  127.060117
+    },
+    {
+        "stationCode":  "131345",
+        "stationName":  "청북읍",
+        "latitude":  37.0204,
+        "longitude":  126.9182
+    },
+    {
+        "stationCode":  "131346",
+        "stationName":  "고덕동",
+        "latitude":  37.05311,
+        "longitude":  127.046172
+    },
+    {
+        "stationCode":  "131371",
+        "stationName":  "금촌동",
+        "latitude":  37.756308,
+        "longitude":  126.773898
+    },
+    {
+        "stationCode":  "131372",
+        "stationName":  "운정",
+        "latitude":  37.723148,
+        "longitude":  126.756434
+    },
+    {
+        "stationCode":  "131373",
+        "stationName":  "파주",
+        "latitude":  37.906227,
+        "longitude":  126.73108
+    },
+    {
+        "stationCode":  "131374",
+        "stationName":  "파주읍",
+        "latitude":  37.8309,
+        "longitude":  126.833
+    },
+    {
+        "stationCode":  "131381",
+        "stationName":  "행신동",
+        "latitude":  37.6251,
+        "longitude":  126.8423
+    },
+    {
+        "stationCode":  "131382",
+        "stationName":  "식사동",
+        "latitude":  37.685514,
+        "longitude":  126.813441
+    },
+    {
+        "stationCode":  "131383",
+        "stationName":  "백마로(마두역)",
+        "latitude":  37.6545086,
+        "longitude":  126.7755571
+    },
+    {
+        "stationCode":  "131384",
+        "stationName":  "신원동",
+        "latitude":  37.666362,
+        "longitude":  126.886708
+    },
+    {
+        "stationCode":  "131385",
+        "stationName":  "주엽동",
+        "latitude":  37.6683,
+        "longitude":  126.7564
+    },
+    {
+        "stationCode":  "131392",
+        "stationName":  "경안동",
+        "latitude":  37.4112,
+        "longitude":  127.2579
+    },
+    {
+        "stationCode":  "131394",
+        "stationName":  "오포1동",
+        "latitude":  37.36615,
+        "longitude":  127.22856
+    },
+    {
+        "stationCode":  "131395",
+        "stationName":  "곤지암",
+        "latitude":  37.350901,
+        "longitude":  127.352363
+    },
+    {
+        "stationCode":  "131411",
+        "stationName":  "김량장동",
+        "latitude":  37.2345,
+        "longitude":  127.2014
+    },
+    {
+        "stationCode":  "131412",
+        "stationName":  "수지",
+        "latitude":  37.327927,
+        "longitude":  127.095215
+    },
+    {
+        "stationCode":  "131413",
+        "stationName":  "기흥",
+        "latitude":  37.280224,
+        "longitude":  127.11514
+    },
+    {
+        "stationCode":  "131414",
+        "stationName":  "중부대로(구갈동)",
+        "latitude":  37.275324,
+        "longitude":  127.113744
+    },
+    {
+        "stationCode":  "131415",
+        "stationName":  "모현읍",
+        "latitude":  37.329538,
+        "longitude":  127.242271
+    },
+    {
+        "stationCode":  "131416",
+        "stationName":  "이동읍",
+        "latitude":  37.1410264,
+        "longitude":  127.1960051
+    },
+    {
+        "stationCode":  "131417",
+        "stationName":  "백암면",
+        "latitude":  37.1633559,
+        "longitude":  127.3747489
+    },
+    {
+        "stationCode":  "131441",
+        "stationName":  "설성면",
+        "latitude":  37.138467,
+        "longitude":  127.54645
+    },
+    {
+        "stationCode":  "131442",
+        "stationName":  "창전동",
+        "latitude":  37.2837,
+        "longitude":  127.441
+    },
+    {
+        "stationCode":  "131443",
+        "stationName":  "장호원읍",
+        "latitude":  37.1146,
+        "longitude":  127.6297
+    },
+    {
+        "stationCode":  "131444",
+        "stationName":  "부발읍",
+        "latitude":  37.2832583,
+        "longitude":  127.4866839
+    },
+    {
+        "stationCode":  "131451",
+        "stationName":  "관인면",
+        "latitude":  38.123833,
+        "longitude":  127.25235
+    },
+    {
+        "stationCode":  "131453",
+        "stationName":  "선단동",
+        "latitude":  37.8535,
+        "longitude":  127.1592
+    },
+    {
+        "stationCode":  "131454",
+        "stationName":  "일동면",
+        "latitude":  37.9613,
+        "longitude":  127.3171
+    },
+    {
+        "stationCode":  "131471",
+        "stationName":  "사우동",
+        "latitude":  37.619335,
+        "longitude":  126.716748
+    },
+    {
+        "stationCode":  "131472",
+        "stationName":  "고촌읍",
+        "latitude":  37.606724,
+        "longitude":  126.762831
+    },
+    {
+        "stationCode":  "131473",
+        "stationName":  "월곶면",
+        "latitude":  37.7151,
+        "longitude":  126.5526
+    },
+    {
+        "stationCode":  "131474",
+        "stationName":  "한강신도시",
+        "latitude":  37.6532578,
+        "longitude":  126.6292725
+    },
+    {
+        "stationCode":  "131475",
+        "stationName":  "한강로",
+        "latitude":  37.649034,
+        "longitude":  126.675064
+    },
+    {
+        "stationCode":  "131501",
+        "stationName":  "당동",
+        "latitude":  37.3536806,
+        "longitude":  126.9449892
+    },
+    {
+        "stationCode":  "131502",
+        "stationName":  "산본동",
+        "latitude":  37.3612,
+        "longitude":  126.9362
+    },
+    {
+        "stationCode":  "131531",
+        "stationName":  "오산동",
+        "latitude":  37.1591,
+        "longitude":  127.0771
+    },
+    {
+        "stationCode":  "131532",
+        "stationName":  "금암로(신장동)",
+        "latitude":  37.1710811,
+        "longitude":  127.052049
+    },
+    {
+        "stationCode":  "131541",
+        "stationName":  "신장동",
+        "latitude":  37.539109,
+        "longitude":  127.214608
+    },
+    {
+        "stationCode":  "131542",
+        "stationName":  "미사",
+        "latitude":  37.567014,
+        "longitude":  127.186023
+    },
+    {
+        "stationCode":  "131543",
+        "stationName":  "감일",
+        "latitude":  37.506537,
+        "longitude":  127.163589
+    },
+    {
+        "stationCode":  "131551",
+        "stationName":  "남양읍",
+        "latitude":  37.205921,
+        "longitude":  126.813939
+    },
+    {
+        "stationCode":  "131552",
+        "stationName":  "향남읍",
+        "latitude":  37.132356,
+        "longitude":  126.920186
+    },
+    {
+        "stationCode":  "131553",
+        "stationName":  "동탄",
+        "latitude":  37.196921,
+        "longitude":  127.0723
+    },
+    {
+        "stationCode":  "131554",
+        "stationName":  "우정읍",
+        "latitude":  37.0898105,
+        "longitude":  126.8152695
+    },
+    {
+        "stationCode":  "131555",
+        "stationName":  "청계동",
+        "latitude":  37.1965,
+        "longitude":  127.1194
+    },
+    {
+        "stationCode":  "131556",
+        "stationName":  "새솔동",
+        "latitude":  37.2814,
+        "longitude":  126.8188
+    },
+    {
+        "stationCode":  "131557",
+        "stationName":  "봉담읍",
+        "latitude":  37.219282,
+        "longitude":  126.949062
+    },
+    {
+        "stationCode":  "131558",
+        "stationName":  "서신면",
+        "latitude":  37.166203,
+        "longitude":  126.708965
+    },
+    {
+        "stationCode":  "131561",
+        "stationName":  "백석읍",
+        "latitude":  37.79239,
+        "longitude":  126.987168
+    },
+    {
+        "stationCode":  "131562",
+        "stationName":  "고읍",
+        "latitude":  37.7919,
+        "longitude":  127.0847
+    },
+    {
+        "stationCode":  "131571",
+        "stationName":  "보산동",
+        "latitude":  37.917603,
+        "longitude":  127.061291
+    },
+    {
+        "stationCode":  "131581",
+        "stationName":  "봉산동",
+        "latitude":  37.007863,
+        "longitude":  127.279856
+    },
+    {
+        "stationCode":  "131583",
+        "stationName":  "공도읍",
+        "latitude":  37.0010225,
+        "longitude":  127.1724925
+    },
+    {
+        "stationCode":  "131584",
+        "stationName":  "죽산면",
+        "latitude":  37.0746,
+        "longitude":  127.4244
+    },
+    {
+        "stationCode":  "131591",
+        "stationName":  "중앙동(경기)",
+        "latitude":  37.298663,
+        "longitude":  127.628936
+    },
+    {
+        "stationCode":  "131592",
+        "stationName":  "대신면",
+        "latitude":  37.3715,
+        "longitude":  127.5845
+    },
+    {
+        "stationCode":  "131593",
+        "stationName":  "가남읍",
+        "latitude":  37.201739,
+        "longitude":  127.545135
+    },
+    {
+        "stationCode":  "131601",
+        "stationName":  "연천",
+        "latitude":  38.0964,
+        "longitude":  127.0763
+    },
+    {
+        "stationCode":  "131602",
+        "stationName":  "전곡",
+        "latitude":  38.013429,
+        "longitude":  127.034161
+    },
+    {
+        "stationCode":  "131611",
+        "stationName":  "가평",
+        "latitude":  37.831217,
+        "longitude":  127.509769
+    },
+    {
+        "stationCode":  "131612",
+        "stationName":  "설악면",
+        "latitude":  37.676245,
+        "longitude":  127.494701
+    },
+    {
+        "stationCode":  "131621",
+        "stationName":  "용문면",
+        "latitude":  37.484357,
+        "longitude":  127.598367
+    },
+    {
+        "stationCode":  "131622",
+        "stationName":  "양평읍",
+        "latitude":  37.496975,
+        "longitude":  127.486659
+    },
+    {
+        "stationCode":  "131991",
+        "stationName":  "연천(DMZ)",
+        "latitude":  38.129569,
+        "longitude":  126.973711
+    },
+    {
+        "stationCode":  "132112",
+        "stationName":  "중앙로",
+        "latitude":  37.8753695,
+        "longitude":  127.7202223
+    },
+    {
+        "stationCode":  "132113",
+        "stationName":  "퇴계동",
+        "latitude":  37.8431778,
+        "longitude":  127.7421806
+    },
+    {
+        "stationCode":  "132118",
+        "stationName":  "신사우동",
+        "latitude":  37.905689,
+        "longitude":  127.72601
+    },
+    {
+        "stationCode":  "132119",
+        "stationName":  "온의동",
+        "latitude":  37.865638,
+        "longitude":  127.718551
+    },
+    {
+        "stationCode":  "132401",
+        "stationName":  "방산면",
+        "latitude":  38.224433,
+        "longitude":  127.958583
+    },
+    {
+        "stationCode":  "132402",
+        "stationName":  "양구읍",
+        "latitude":  38.1092365,
+        "longitude":  127.9894679
+    },
+    {
+        "stationCode":  "132901",
+        "stationName":  "동해항",
+        "latitude":  37.489817,
+        "longitude":  129.123223
+    },
+    {
+        "stationCode":  "132902",
+        "stationName":  "묵호항",
+        "latitude":  37.547875,
+        "longitude":  129.110927
+    },
+    {
+        "stationCode":  "132903",
+        "stationName":  "호산항",
+        "latitude":  37.174954,
+        "longitude":  129.342184
+    },
+    {
+        "stationCode":  "132904",
+        "stationName":  "삼척항",
+        "latitude":  37.433297,
+        "longitude":  129.190496
+    },
+    {
+        "stationCode":  "132905",
+        "stationName":  "옥계항",
+        "latitude":  37.620321,
+        "longitude":  129.054144
+    },
+    {
+        "stationCode":  "132991",
+        "stationName":  "철원(DMZ)",
+        "latitude":  38.290859,
+        "longitude":  127.179801
+    },
+    {
+        "stationCode":  "132992",
+        "stationName":  "화천(DMZ)",
+        "latitude":  38.247827,
+        "longitude":  127.79066
+    },
+    {
+        "stationCode":  "132993",
+        "stationName":  "인제(DMZ)",
+        "latitude":  38.389557,
+        "longitude":  128.248144
+    },
+    {
+        "stationCode":  "132994",
+        "stationName":  "고성(DMZ)",
+        "latitude":  38.5632087,
+        "longitude":  128.3388743
+    },
+    {
+        "stationCode":  "221112",
+        "stationName":  "광복동",
+        "latitude":  35.099849,
+        "longitude":  129.030344
+    },
+    {
+        "stationCode":  "221131",
+        "stationName":  "초량동",
+        "latitude":  35.127142,
+        "longitude":  129.046701
+    },
+    {
+        "stationCode":  "221141",
+        "stationName":  "태종대",
+        "latitude":  35.063038,
+        "longitude":  129.080909
+    },
+    {
+        "stationCode":  "221142",
+        "stationName":  "청학동",
+        "latitude":  35.090798,
+        "longitude":  129.059488
+    },
+    {
+        "stationCode":  "221152",
+        "stationName":  "전포동",
+        "latitude":  35.1556258,
+        "longitude":  129.063259
+    },
+    {
+        "stationCode":  "221162",
+        "stationName":  "온천동",
+        "latitude":  35.207227,
+        "longitude":  129.077697
+    },
+    {
+        "stationCode":  "221163",
+        "stationName":  "명장동",
+        "latitude":  35.204728,
+        "longitude":  129.1042
+    },
+    {
+        "stationCode":  "221172",
+        "stationName":  "대연동",
+        "latitude":  35.129493,
+        "longitude":  129.086128
+    },
+    {
+        "stationCode":  "221174",
+        "stationName":  "용호동",
+        "latitude":  35.121065,
+        "longitude":  129.115982
+    },
+    {
+        "stationCode":  "221181",
+        "stationName":  "학장동",
+        "latitude":  35.154292,
+        "longitude":  128.979342
+    },
+    {
+        "stationCode":  "221182",
+        "stationName":  "덕천동",
+        "latitude":  35.208783,
+        "longitude":  129.006881
+    },
+    {
+        "stationCode":  "221183",
+        "stationName":  "화명동",
+        "latitude":  35.232874,
+        "longitude":  129.008893
+    },
+    {
+        "stationCode":  "221184",
+        "stationName":  "삼락동",
+        "latitude":  35.182831,
+        "longitude":  128.976359
+    },
+    {
+        "stationCode":  "221185",
+        "stationName":  "우동",
+        "latitude":  35.157551,
+        "longitude":  129.142167
+    },
+    {
+        "stationCode":  "221186",
+        "stationName":  "감천동",
+        "latitude":  35.089061,
+        "longitude":  129.000406
+    },
+    {
+        "stationCode":  "221191",
+        "stationName":  "청룡동",
+        "latitude":  35.274045,
+        "longitude":  129.090793
+    },
+    {
+        "stationCode":  "221192",
+        "stationName":  "좌동",
+        "latitude":  35.1708927,
+        "longitude":  129.1741659
+    },
+    {
+        "stationCode":  "221193",
+        "stationName":  "재송동",
+        "latitude":  35.182781,
+        "longitude":  129.120281
+    },
+    {
+        "stationCode":  "221202",
+        "stationName":  "장림동",
+        "latitude":  35.08298,
+        "longitude":  128.9667622
+    },
+    {
+        "stationCode":  "221211",
+        "stationName":  "대저동",
+        "latitude":  35.20958,
+        "longitude":  128.9713671
+    },
+    {
+        "stationCode":  "221212",
+        "stationName":  "녹산동",
+        "latitude":  35.0866322,
+        "longitude":  128.8639
+    },
+    {
+        "stationCode":  "221213",
+        "stationName":  "명지동",
+        "latitude":  35.105555,
+        "longitude":  128.925833
+    },
+    {
+        "stationCode":  "221221",
+        "stationName":  "연산동",
+        "latitude":  35.184734,
+        "longitude":  129.078112
+    },
+    {
+        "stationCode":  "221231",
+        "stationName":  "기장읍",
+        "latitude":  35.2460177,
+        "longitude":  129.2116801
+    },
+    {
+        "stationCode":  "221233",
+        "stationName":  "용수리",
+        "latitude":  35.325621,
+        "longitude":  129.180137
+    },
+    {
+        "stationCode":  "221241",
+        "stationName":  "수정동",
+        "latitude":  35.139059,
+        "longitude":  129.056923
+    },
+    {
+        "stationCode":  "221253",
+        "stationName":  "회동동",
+        "latitude":  35.230188,
+        "longitude":  129.120586
+    },
+    {
+        "stationCode":  "221271",
+        "stationName":  "광안동",
+        "latitude":  35.152309,
+        "longitude":  129.108101
+    },
+    {
+        "stationCode":  "221281",
+        "stationName":  "대신동",
+        "latitude":  35.114404,
+        "longitude":  129.017251
+    },
+    {
+        "stationCode":  "221282",
+        "stationName":  "덕포동",
+        "latitude":  35.173784,
+        "longitude":  128.986052
+    },
+    {
+        "stationCode":  "221283",
+        "stationName":  "개금동",
+        "latitude":  35.1552633,
+        "longitude":  129.0225679
+    },
+    {
+        "stationCode":  "221284",
+        "stationName":  "당리동",
+        "latitude":  35.1055484,
+        "longitude":  128.972983
+    },
+    {
+        "stationCode":  "221903",
+        "stationName":  "부산항",
+        "latitude":  35.077711,
+        "longitude":  128.784773
+    },
+    {
+        "stationCode":  "221904",
+        "stationName":  "부산신항",
+        "latitude":  35.074896,
+        "longitude":  128.834169
+    },
+    {
+        "stationCode":  "221905",
+        "stationName":  "부산북항",
+        "latitude":  35.122677,
+        "longitude":  129.055411
+    },
+    {
+        "stationCode":  "221906",
+        "stationName":  "부산감만",
+        "latitude":  35.107926,
+        "longitude":  129.082376
+    },
+    {
+        "stationCode":  "238111",
+        "stationName":  "회원동",
+        "latitude":  35.21815,
+        "longitude":  128.57425
+    },
+    {
+        "stationCode":  "238112",
+        "stationName":  "봉암동",
+        "latitude":  35.2178,
+        "longitude":  128.6023
+    },
+    {
+        "stationCode":  "238113",
+        "stationName":  "내서읍",
+        "latitude":  35.2258303611,
+        "longitude":  128.50325827
+    },
+    {
+        "stationCode":  "238120",
+        "stationName":  "대송동",
+        "latitude":  35.503138,
+        "longitude":  129.418334
+    },
+    {
+        "stationCode":  "238121",
+        "stationName":  "성남동",
+        "latitude":  35.556277,
+        "longitude":  129.320451
+    },
+    {
+        "stationCode":  "238122",
+        "stationName":  "부곡동(울산)",
+        "latitude":  35.497129,
+        "longitude":  129.338806
+    },
+    {
+        "stationCode":  "238123",
+        "stationName":  "여천동(울산)",
+        "latitude":  35.515703,
+        "longitude":  129.35892
+    },
+    {
+        "stationCode":  "238124",
+        "stationName":  "선암동",
+        "latitude":  35.51256,
+        "longitude":  129.317528
+    },
+    {
+        "stationCode":  "238125",
+        "stationName":  "삼산동",
+        "latitude":  35.544442,
+        "longitude":  129.331878
+    },
+    {
+        "stationCode":  "238126",
+        "stationName":  "신정로",
+        "latitude":  35.533314,
+        "longitude":  129.301215
+    },
+    {
+        "stationCode":  "238127",
+        "stationName":  "신정동",
+        "latitude":  35.534671,
+        "longitude":  129.307806
+    },
+    {
+        "stationCode":  "238128",
+        "stationName":  "덕신리",
+        "latitude":  35.43445,
+        "longitude":  129.30651
+    },
+    {
+        "stationCode":  "238129",
+        "stationName":  "무거동",
+        "latitude":  35.5509,
+        "longitude":  129.260827
+    },
+    {
+        "stationCode":  "238130",
+        "stationName":  "효문동",
+        "latitude":  35.560301,
+        "longitude":  129.370866
+    },
+    {
+        "stationCode":  "238131",
+        "stationName":  "상봉동",
+        "latitude":  35.195891,
+        "longitude":  128.074596
+    },
+    {
+        "stationCode":  "238132",
+        "stationName":  "대안동",
+        "latitude":  35.193333,
+        "longitude":  128.084167
+    },
+    {
+        "stationCode":  "238133",
+        "stationName":  "상대동(진주)",
+        "latitude":  35.180609,
+        "longitude":  128.121781
+    },
+    {
+        "stationCode":  "238134",
+        "stationName":  "정촌면",
+        "latitude":  35.1246016667,
+        "longitude":  128.09992247
+    },
+    {
+        "stationCode":  "238141",
+        "stationName":  "명서동",
+        "latitude":  35.243402,
+        "longitude":  128.641756
+    },
+    {
+        "stationCode":  "238142",
+        "stationName":  "웅남동",
+        "latitude":  35.217333,
+        "longitude":  128.656617
+    },
+    {
+        "stationCode":  "238143",
+        "stationName":  "성주동",
+        "latitude":  35.1993934,
+        "longitude":  128.7108707
+    },
+    {
+        "stationCode":  "238144",
+        "stationName":  "용지동",
+        "latitude":  35.236111,
+        "longitude":  128.683889
+    },
+    {
+        "stationCode":  "238145",
+        "stationName":  "반송로",
+        "latitude":  35.2341412,
+        "longitude":  128.6646236
+    },
+    {
+        "stationCode":  "238146",
+        "stationName":  "사파동",
+        "latitude":  35.221729,
+        "longitude":  128.69825
+    },
+    {
+        "stationCode":  "238147",
+        "stationName":  "삼진로",
+        "latitude":  35.11497,
+        "longitude":  128.48581
+    },
+    {
+        "stationCode":  "238151",
+        "stationName":  "경화동",
+        "latitude":  35.154972,
+        "longitude":  128.689578
+    },
+    {
+        "stationCode":  "238152",
+        "stationName":  "월영동",
+        "latitude":  35.183108,
+        "longitude":  128.560665
+    },
+    {
+        "stationCode":  "238161",
+        "stationName":  "하동읍",
+        "latitude":  35.066944,
+        "longitude":  127.751389
+    },
+    {
+        "stationCode":  "238162",
+        "stationName":  "금성면",
+        "latitude":  34.965927,
+        "longitude":  127.794191
+    },
+    {
+        "stationCode":  "238181",
+        "stationName":  "동상동",
+        "latitude":  35.236667,
+        "longitude":  128.883333
+    },
+    {
+        "stationCode":  "238182",
+        "stationName":  "삼방동",
+        "latitude":  35.243889,
+        "longitude":  128.912222
+    },
+    {
+        "stationCode":  "238183",
+        "stationName":  "장유동",
+        "latitude":  35.202364,
+        "longitude":  128.807221
+    },
+    {
+        "stationCode":  "238184",
+        "stationName":  "진영읍",
+        "latitude":  35.3077015,
+        "longitude":  128.7311228
+    },
+    {
+        "stationCode":  "238185",
+        "stationName":  "김해대로",
+        "latitude":  35.227745,
+        "longitude":  128.901042
+    },
+    {
+        "stationCode":  "238186",
+        "stationName":  "진례면",
+        "latitude":  35.245937,
+        "longitude":  128.750295
+    },
+    {
+        "stationCode":  "238191",
+        "stationName":  "저구리",
+        "latitude":  34.71005,
+        "longitude":  128.58745
+    },
+    {
+        "stationCode":  "238201",
+        "stationName":  "아주동",
+        "latitude":  34.863611,
+        "longitude":  128.690278
+    },
+    {
+        "stationCode":  "238203",
+        "stationName":  "고현동",
+        "latitude":  34.88053905,
+        "longitude":  128.62112946
+    },
+    {
+        "stationCode":  "238211",
+        "stationName":  "사천읍",
+        "latitude":  35.082551,
+        "longitude":  128.091236
+    },
+    {
+        "stationCode":  "238212",
+        "stationName":  "향촌동",
+        "latitude":  34.9337038611,
+        "longitude":  128.09344675
+    },
+    {
+        "stationCode":  "238241",
+        "stationName":  "대산면",
+        "latitude":  35.371633,
+        "longitude":  128.676483
+    },
+    {
+        "stationCode":  "238301",
+        "stationName":  "옥포항",
+        "latitude":  34.887426,
+        "longitude":  128.701605
+    },
+    {
+        "stationCode":  "238361",
+        "stationName":  "북부동",
+        "latitude":  35.345556,
+        "longitude":  129.04
+    },
+    {
+        "stationCode":  "238362",
+        "stationName":  "삼호동",
+        "latitude":  35.414667,
+        "longitude":  129.172083
+    },
+    {
+        "stationCode":  "238363",
+        "stationName":  "물금읍",
+        "latitude":  35.310414,
+        "longitude":  128.987347
+    },
+    {
+        "stationCode":  "238371",
+        "stationName":  "화산리",
+        "latitude":  35.438115,
+        "longitude":  129.336917
+    },
+    {
+        "stationCode":  "238373",
+        "stationName":  "상남리",
+        "latitude":  35.49325,
+        "longitude":  129.305696
+    },
+    {
+        "stationCode":  "238374",
+        "stationName":  "농소동",
+        "latitude":  35.62088,
+        "longitude":  129.35796
+    },
+    {
+        "stationCode":  "238375",
+        "stationName":  "삼남읍",
+        "latitude":  35.558304,
+        "longitude":  129.113942
+    },
+    {
+        "stationCode":  "238376",
+        "stationName":  "약사동",
+        "latitude":  35.573312,
+        "longitude":  129.335655
+    },
+    {
+        "stationCode":  "238377",
+        "stationName":  "웅촌면",
+        "latitude":  35.46153,
+        "longitude":  129.20881
+    },
+    {
+        "stationCode":  "238378",
+        "stationName":  "범서읍",
+        "latitude":  35.56964,
+        "longitude":  129.22602
+    },
+    {
+        "stationCode":  "238379",
+        "stationName":  "북부순환도로",
+        "latitude":  35.55809,
+        "longitude":  129.28116
+    },
+    {
+        "stationCode":  "238380",
+        "stationName":  "송정동",
+        "latitude":  35.589275362716748,
+        "longitude":  129.36748762340486
+    },
+    {
+        "stationCode":  "238381",
+        "stationName":  "전하동",
+        "latitude":  35.508908,
+        "longitude":  129.426773
+    },
+    {
+        "stationCode":  "238383",
+        "stationName":  "산업로",
+        "latitude":  35.536392,
+        "longitude":  129.35595
+    },
+    {
+        "stationCode":  "238384",
+        "stationName":  "방어진순환도로",
+        "latitude":  35.5392537,
+        "longitude":  129.4208008
+    },
+    {
+        "stationCode":  "238401",
+        "stationName":  "내일동",
+        "latitude":  35.493678,
+        "longitude":  128.754168
+    },
+    {
+        "stationCode":  "238411",
+        "stationName":  "무전동",
+        "latitude":  34.857173,
+        "longitude":  128.432385
+    },
+    {
+        "stationCode":  "238421",
+        "stationName":  "고성읍",
+        "latitude":  34.974543611,
+        "longitude":  128.324369805
+    },
+    {
+        "stationCode":  "238431",
+        "stationName":  "거창읍",
+        "latitude":  35.6782,
+        "longitude":  127.920092
+    },
+    {
+        "stationCode":  "238441",
+        "stationName":  "가야읍",
+        "latitude":  35.2720132,
+        "longitude":  128.408105
+    },
+    {
+        "stationCode":  "238451",
+        "stationName":  "함양읍",
+        "latitude":  35.5211721,
+        "longitude":  127.7244433
+    },
+    {
+        "stationCode":  "238461",
+        "stationName":  "남해읍",
+        "latitude":  34.8318834,
+        "longitude":  127.899848
+    },
+    {
+        "stationCode":  "238471",
+        "stationName":  "산청읍",
+        "latitude":  35.412344,
+        "longitude":  127.87597
+    },
+    {
+        "stationCode":  "238481",
+        "stationName":  "남상면",
+        "latitude":  35.643167,
+        "longitude":  127.9105
+    },
+    {
+        "stationCode":  "238491",
+        "stationName":  "의령읍",
+        "latitude":  35.315748,
+        "longitude":  128.253757
+    },
+    {
+        "stationCode":  "238501",
+        "stationName":  "창녕읍",
+        "latitude":  35.5452909,
+        "longitude":  128.4883674
+    },
+    {
+        "stationCode":  "238511",
+        "stationName":  "합천읍",
+        "latitude":  35.56723,
+        "longitude":  128.16517
+    },
+    {
+        "stationCode":  "238901",
+        "stationName":  "마산항",
+        "latitude":  35.191823,
+        "longitude":  128.591172
+    },
+    {
+        "stationCode":  "238902",
+        "stationName":  "울산항",
+        "latitude":  35.515708,
+        "longitude":  129.384518
+    },
+    {
+        "stationCode":  "238903",
+        "stationName":  "하동항",
+        "latitude":  34.5643,
+        "longitude":  127.4918
+    },
+    {
+        "stationCode":  "238904",
+        "stationName":  "삼천포항",
+        "latitude":  34.91826562,
+        "longitude":  128.08430936
+    },
+    {
+        "stationCode":  "238905",
+        "stationName":  "진해항",
+        "latitude":  35.12544,
+        "longitude":  128.700344
+    },
+    {
+        "stationCode":  "324115",
+        "stationName":  "서석동",
+        "latitude":  35.14583,
+        "longitude":  126.92333
+    },
+    {
+        "stationCode":  "324121",
+        "stationName":  "농성동",
+        "latitude":  35.156651,
+        "longitude":  126.889699
+    },
+    {
+        "stationCode":  "324123",
+        "stationName":  "치평동",
+        "latitude":  35.151625,
+        "longitude":  126.853292
+    },
+    {
+        "stationCode":  "324124",
+        "stationName":  "노대동",
+        "latitude":  35.1000281,
+        "longitude":  126.8965634
+    },
+    {
+        "stationCode":  "324125",
+        "stationName":  "유촌동",
+        "latitude":  35.161944,
+        "longitude":  126.844167
+    },
+    {
+        "stationCode":  "324133",
+        "stationName":  "두암동",
+        "latitude":  35.1743,
+        "longitude":  126.9325
+    },
+    {
+        "stationCode":  "324134",
+        "stationName":  "운암동",
+        "latitude":  35.176106,
+        "longitude":  126.856931
+    },
+    {
+        "stationCode":  "324135",
+        "stationName":  "건국동",
+        "latitude":  35.22933,
+        "longitude":  126.86186
+    },
+    {
+        "stationCode":  "324136",
+        "stationName":  "일곡동",
+        "latitude":  35.218056,
+        "longitude":  126.8925
+    },
+    {
+        "stationCode":  "324142",
+        "stationName":  "오선동",
+        "latitude":  35.20413,
+        "longitude":  126.8072
+    },
+    {
+        "stationCode":  "324143",
+        "stationName":  "우산동(광주)",
+        "latitude":  35.157742,
+        "longitude":  126.810097
+    },
+    {
+        "stationCode":  "324148",
+        "stationName":  "평동",
+        "latitude":  35.12322,
+        "longitude":  126.76867
+    },
+    {
+        "stationCode":  "324155",
+        "stationName":  "주월동",
+        "latitude":  35.131917,
+        "longitude":  126.8933
+    },
+    {
+        "stationCode":  "335115",
+        "stationName":  "노송동",
+        "latitude":  35.8283169,
+        "longitude":  127.1476553
+    },
+    {
+        "stationCode":  "336111",
+        "stationName":  "용당동",
+        "latitude":  34.80593,
+        "longitude":  126.391767
+    },
+    {
+        "stationCode":  "336112",
+        "stationName":  "부흥동",
+        "latitude":  34.804279,
+        "longitude":  126.43457
+    },
+    {
+        "stationCode":  "336121",
+        "stationName":  "서강동",
+        "latitude":  34.741301,
+        "longitude":  127.725967
+    },
+    {
+        "stationCode":  "336124",
+        "stationName":  "월내동",
+        "latitude":  34.850083,
+        "longitude":  127.731933
+    },
+    {
+        "stationCode":  "336125",
+        "stationName":  "문수동",
+        "latitude":  34.754549,
+        "longitude":  127.70276
+    },
+    {
+        "stationCode":  "336127",
+        "stationName":  "여천동(여수)",
+        "latitude":  34.766301,
+        "longitude":  127.657507
+    },
+    {
+        "stationCode":  "336128",
+        "stationName":  "덕충동",
+        "latitude":  34.7539,
+        "longitude":  127.7468
+    },
+    {
+        "stationCode":  "336131",
+        "stationName":  "장천동",
+        "latitude":  34.950357,
+        "longitude":  127.487189
+    },
+    {
+        "stationCode":  "336132",
+        "stationName":  "연향동",
+        "latitude":  34.947102,
+        "longitude":  127.518575
+    },
+    {
+        "stationCode":  "336133",
+        "stationName":  "순천만",
+        "latitude":  34.885971,
+        "longitude":  127.50903
+    },
+    {
+        "stationCode":  "336134",
+        "stationName":  "호두리",
+        "latitude":  34.892081,
+        "longitude":  127.572745
+    },
+    {
+        "stationCode":  "336135",
+        "stationName":  "신대",
+        "latitude":  34.9363617,
+        "longitude":  127.5485334
+    },
+    {
+        "stationCode":  "336141",
+        "stationName":  "빛가람동",
+        "latitude":  35.02174,
+        "longitude":  126.790413
+    },
+    {
+        "stationCode":  "336151",
+        "stationName":  "담양읍",
+        "latitude":  35.311711,
+        "longitude":  126.972914
+    },
+    {
+        "stationCode":  "336161",
+        "stationName":  "장성읍",
+        "latitude":  35.303241,
+        "longitude":  126.785419
+    },
+    {
+        "stationCode":  "336221",
+        "stationName":  "화양면",
+        "latitude":  34.685678,
+        "longitude":  127.597412
+    },
+    {
+        "stationCode":  "336222",
+        "stationName":  "율촌면",
+        "latitude":  34.881925,
+        "longitude":  127.578783
+    },
+    {
+        "stationCode":  "336223",
+        "stationName":  "삼일동",
+        "latitude":  34.824764,
+        "longitude":  127.731615
+    },
+    {
+        "stationCode":  "336352",
+        "stationName":  "중동",
+        "latitude":  34.937342,
+        "longitude":  127.693427
+    },
+    {
+        "stationCode":  "336353",
+        "stationName":  "태인동",
+        "latitude":  34.941868,
+        "longitude":  127.757069
+    },
+    {
+        "stationCode":  "336355",
+        "stationName":  "광양읍",
+        "latitude":  34.980817,
+        "longitude":  127.583116
+    },
+    {
+        "stationCode":  "336357",
+        "stationName":  "봉강면",
+        "latitude":  35.0113888889,
+        "longitude":  127.5811111111
+    },
+    {
+        "stationCode":  "336358",
+        "stationName":  "진월면",
+        "latitude":  34.978355,
+        "longitude":  127.758004
+    },
+    {
+        "stationCode":  "336361",
+        "stationName":  "해남읍",
+        "latitude":  34.565366,
+        "longitude":  126.599224
+    },
+    {
+        "stationCode":  "336441",
+        "stationName":  "대불",
+        "latitude":  34.75784,
+        "longitude":  126.452808
+    },
+    {
+        "stationCode":  "336442",
+        "stationName":  "영암읍",
+        "latitude":  34.84,
+        "longitude":  126.7
+    },
+    {
+        "stationCode":  "336451",
+        "stationName":  "송단리",
+        "latitude":  35.177167,
+        "longitude":  127.175167
+    },
+    {
+        "stationCode":  "336452",
+        "stationName":  "화순읍",
+        "latitude":  35.0652356,
+        "longitude":  126.9857882
+    },
+    {
+        "stationCode":  "336461",
+        "stationName":  "영광읍",
+        "latitude":  35.2779955,
+        "longitude":  126.5119937
+    },
+    {
+        "stationCode":  "336462",
+        "stationName":  "안마도",
+        "latitude":  35.336307,
+        "longitude":  126.01845899999999
+    },
+    {
+        "stationCode":  "336471",
+        "stationName":  "장흥읍",
+        "latitude":  34.6743623,
+        "longitude":  126.9065322
+    },
+    {
+        "stationCode":  "336481",
+        "stationName":  "진도읍",
+        "latitude":  34.4792914,
+        "longitude":  126.2687164
+    },
+    {
+        "stationCode":  "336491",
+        "stationName":  "신지면",
+        "latitude":  34.3345769,
+        "longitude":  126.8283724
+    },
+    {
+        "stationCode":  "336501",
+        "stationName":  "함평읍",
+        "latitude":  35.0619768,
+        "longitude":  126.5225907
+    },
+    {
+        "stationCode":  "336511",
+        "stationName":  "고흥읍",
+        "latitude":  34.6062119,
+        "longitude":  127.2805391
+    },
+    {
+        "stationCode":  "336521",
+        "stationName":  "신안군",
+        "latitude":  34.7555612,
+        "longitude":  126.1260116
+    },
+    {
+        "stationCode":  "336522",
+        "stationName":  "홍도",
+        "latitude":  34.698747,
+        "longitude":  125.192314
+    },
+    {
+        "stationCode":  "336523",
+        "stationName":  "가거도",
+        "latitude":  34.076677,
+        "longitude":  125.092276
+    },
+    {
+        "stationCode":  "336531",
+        "stationName":  "무안읍",
+        "latitude":  34.9903577,
+        "longitude":  126.4762299
+    },
+    {
+        "stationCode":  "336532",
+        "stationName":  "남악.오룡",
+        "latitude":  34.811454,
+        "longitude":  126.483199
+    },
+    {
+        "stationCode":  "336541",
+        "stationName":  "강진읍",
+        "latitude":  34.6446579,
+        "longitude":  126.7711918
+    },
+    {
+        "stationCode":  "336551",
+        "stationName":  "곡성읍",
+        "latitude":  35.2834576,
+        "longitude":  127.2896401
+    },
+    {
+        "stationCode":  "336561",
+        "stationName":  "구례읍",
+        "latitude":  35.215918,
+        "longitude":  127.461282
+    },
+    {
+        "stationCode":  "336571",
+        "stationName":  "벌교읍",
+        "latitude":  34.8419256,
+        "longitude":  127.3477777
+    },
+    {
+        "stationCode":  "336572",
+        "stationName":  "보성읍",
+        "latitude":  34.76479,
+        "longitude":  127.078068
+    },
+    {
+        "stationCode":  "336901",
+        "stationName":  "목포항",
+        "latitude":  34.771956,
+        "longitude":  126.391513
+    },
+    {
+        "stationCode":  "336902",
+        "stationName":  "광양항",
+        "latitude":  34.907364,
+        "longitude":  127.665394
+    },
+    {
+        "stationCode":  "336903",
+        "stationName":  "여수항",
+        "latitude":  34.738486,
+        "longitude":  127.732612
+    },
+    {
+        "stationCode":  "336904",
+        "stationName":  "광양 중마",
+        "latitude":  34.9197777778,
+        "longitude":  127.6944722222
+    },
+    {
+        "stationCode":  "336905",
+        "stationName":  "광양 율촌",
+        "latitude":  34.8943055556,
+        "longitude":  127.61225
+    },
+    {
+        "stationCode":  "339111",
+        "stationName":  "이도동",
+        "latitude":  33.500116,
+        "longitude":  126.532371
+    },
+    {
+        "stationCode":  "339112",
+        "stationName":  "연동",
+        "latitude":  33.48863,
+        "longitude":  126.500055
+    },
+    {
+        "stationCode":  "339113",
+        "stationName":  "조천읍",
+        "latitude":  33.539831,
+        "longitude":  126.64412
+    },
+    {
+        "stationCode":  "339114",
+        "stationName":  "한림읍",
+        "latitude":  33.409109,
+        "longitude":  126.268778
+    },
+    {
+        "stationCode":  "339116",
+        "stationName":  "화북동",
+        "latitude":  33.51733013,
+        "longitude":  126.57045614
+    },
+    {
+        "stationCode":  "339117",
+        "stationName":  "애월읍",
+        "latitude":  33.4646731,
+        "longitude":  126.3315087
+    },
+    {
+        "stationCode":  "339121",
+        "stationName":  "동홍동",
+        "latitude":  33.243146,
+        "longitude":  126.567044
+    },
+    {
+        "stationCode":  "339122",
+        "stationName":  "성산읍",
+        "latitude":  33.460229,
+        "longitude":  126.91007
+    },
+    {
+        "stationCode":  "339123",
+        "stationName":  "남원읍",
+        "latitude":  33.2843415,
+        "longitude":  126.715115
+    },
+    {
+        "stationCode":  "339124",
+        "stationName":  "강정동",
+        "latitude":  33.2508702,
+        "longitude":  126.489923
+    },
+    {
+        "stationCode":  "339131",
+        "stationName":  "대정읍",
+        "latitude":  33.2277489,
+        "longitude":  126.2473589
+    },
+    {
+        "stationCode":  "339211",
+        "stationName":  "노형로",
+        "latitude":  33.4838002,
+        "longitude":  126.4746922
+    },
+    {
+        "stationCode":  "339312",
+        "stationName":  "고산리",
+        "latitude":  33.292471,
+        "longitude":  126.162165
+    },
+    {
+        "stationCode":  "339401",
+        "stationName":  "제주항",
+        "latitude":  33.5233034,
+        "longitude":  126.5408368
+    },
+    {
+        "stationCode":  "422112",
+        "stationName":  "남산1동",
+        "latitude":  35.8583333333,
+        "longitude":  128.5897222222
+    },
+    {
+        "stationCode":  "422114",
+        "stationName":  "수창동",
+        "latitude":  35.874296,
+        "longitude":  128.584136
+    },
+    {
+        "stationCode":  "422115",
+        "stationName":  "지산동",
+        "latitude":  35.830472,
+        "longitude":  128.63157
+    },
+    {
+        "stationCode":  "422121",
+        "stationName":  "서호동",
+        "latitude":  35.869104,
+        "longitude":  128.711016
+    },
+    {
+        "stationCode":  "422122",
+        "stationName":  "용계동",
+        "latitude":  35.871106,
+        "longitude":  128.688197
+    },
+    {
+        "stationCode":  "422132",
+        "stationName":  "이현동",
+        "latitude":  35.869556,
+        "longitude":  128.545323
+    },
+    {
+        "stationCode":  "422133",
+        "stationName":  "평리동",
+        "latitude":  35.880274,
+        "longitude":  128.562491
+    },
+    {
+        "stationCode":  "422141",
+        "stationName":  "대명동",
+        "latitude":  35.845498,
+        "longitude":  128.571066
+    },
+    {
+        "stationCode":  "422154",
+        "stationName":  "신암동",
+        "latitude":  35.889757,
+        "longitude":  128.633064
+    },
+    {
+        "stationCode":  "422155",
+        "stationName":  "태전동",
+        "latitude":  35.923033,
+        "longitude":  128.550652
+    },
+    {
+        "stationCode":  "422158",
+        "stationName":  "산격동",
+        "latitude":  35.89324,
+        "longitude":  128.60201
+    },
+    {
+        "stationCode":  "422159",
+        "stationName":  "서변동",
+        "latitude":  35.911047,
+        "longitude":  128.599759
+    },
+    {
+        "stationCode":  "422160",
+        "stationName":  "연호동",
+        "latitude":  35.839594,
+        "longitude":  128.682225
+    },
+    {
+        "stationCode":  "422161",
+        "stationName":  "만촌동",
+        "latitude":  35.865276,
+        "longitude":  128.640031
+    },
+    {
+        "stationCode":  "422171",
+        "stationName":  "호림동",
+        "latitude":  35.837879,
+        "longitude":  128.488731
+    },
+    {
+        "stationCode":  "422201",
+        "stationName":  "유가읍",
+        "latitude":  35.695336,
+        "longitude":  128.459293
+    },
+    {
+        "stationCode":  "422202",
+        "stationName":  "이곡동",
+        "latitude":  35.851205,
+        "longitude":  128.51153
+    },
+    {
+        "stationCode":  "422203",
+        "stationName":  "시지동",
+        "latitude":  35.837626,
+        "longitude":  128.697558
+    },
+    {
+        "stationCode":  "422204",
+        "stationName":  "진천동",
+        "latitude":  35.816726,
+        "longitude":  128.528732
+    },
+    {
+        "stationCode":  "422205",
+        "stationName":  "다사읍",
+        "latitude":  35.864922,
+        "longitude":  128.457164
+    },
+    {
+        "stationCode":  "422206",
+        "stationName":  "본동",
+        "latitude":  35.83433,
+        "longitude":  128.541083
+    },
+    {
+        "stationCode":  "422207",
+        "stationName":  "내당동",
+        "latitude":  35.859,
+        "longitude":  128.55183
+    },
+    {
+        "stationCode":  "422208",
+        "stationName":  "침산동",
+        "latitude":  35.88761,
+        "longitude":  128.58434
+    },
+    {
+        "stationCode":  "422209",
+        "stationName":  "화원읍",
+        "latitude":  35.79736,
+        "longitude":  128.50485
+    },
+    {
+        "stationCode":  "422211",
+        "stationName":  "충혼탑",
+        "latitude":  35.832255,
+        "longitude":  128.583743
+    },
+    {
+        "stationCode":  "422212",
+        "stationName":  "군위읍",
+        "latitude":  36.234746,
+        "longitude":  128.57628
+    },
+    {
+        "stationCode":  "437111",
+        "stationName":  "우현동",
+        "latitude":  36.05249,
+        "longitude":  129.360814
+    },
+    {
+        "stationCode":  "437112",
+        "stationName":  "장흥동",
+        "latitude":  35.980182,
+        "longitude":  129.374795
+    },
+    {
+        "stationCode":  "437113",
+        "stationName":  "장량동",
+        "latitude":  36.070725,
+        "longitude":  129.380278
+    },
+    {
+        "stationCode":  "437114",
+        "stationName":  "대도동",
+        "latitude":  36.018833,
+        "longitude":  129.365867
+    },
+    {
+        "stationCode":  "437115",
+        "stationName":  "대송면",
+        "latitude":  35.968522,
+        "longitude":  129.359954
+    },
+    {
+        "stationCode":  "437116",
+        "stationName":  "3공단",
+        "latitude":  35.963042,
+        "longitude":  129.376848
+    },
+    {
+        "stationCode":  "437117",
+        "stationName":  "송도동",
+        "latitude":  36.0300245,
+        "longitude":  129.3748446
+    },
+    {
+        "stationCode":  "437118",
+        "stationName":  "오천읍",
+        "latitude":  35.9668107,
+        "longitude":  129.4086805
+    },
+    {
+        "stationCode":  "437119",
+        "stationName":  "청림동",
+        "latitude":  35.9972932,
+        "longitude":  129.4057291
+    },
+    {
+        "stationCode":  "437120",
+        "stationName":  "연일읍",
+        "latitude":  35.996198,
+        "longitude":  129.352103
+    },
+    {
+        "stationCode":  "437121",
+        "stationName":  "제철동",
+        "latitude":  35.989987,
+        "longitude":  129.397592
+    },
+    {
+        "stationCode":  "437122",
+        "stationName":  "성건동",
+        "latitude":  35.850801,
+        "longitude":  129.207344
+    },
+    {
+        "stationCode":  "437123",
+        "stationName":  "보덕동",
+        "latitude":  35.8357805,
+        "longitude":  129.2869852
+    },
+    {
+        "stationCode":  "437124",
+        "stationName":  "안강읍",
+        "latitude":  35.9907908,
+        "longitude":  129.2269476
+    },
+    {
+        "stationCode":  "437125",
+        "stationName":  "외동읍",
+        "latitude":  35.7156428,
+        "longitude":  129.3234158
+    },
+    {
+        "stationCode":  "437126",
+        "stationName":  "양덕동",
+        "latitude":  36.088097,
+        "longitude":  129.398987
+    },
+    {
+        "stationCode":  "437131",
+        "stationName":  "평화남산동",
+        "latitude":  36.120551,
+        "longitude":  128.116213
+    },
+    {
+        "stationCode":  "437132",
+        "stationName":  "대광동",
+        "latitude":  36.1439851,
+        "longitude":  128.1370361
+    },
+    {
+        "stationCode":  "437133",
+        "stationName":  "율곡동",
+        "latitude":  36.1214646,
+        "longitude":  128.183796
+    },
+    {
+        "stationCode":  "437141",
+        "stationName":  "명륜동",
+        "latitude":  36.564207,
+        "longitude":  128.728086
+    },
+    {
+        "stationCode":  "437151",
+        "stationName":  "공단동",
+        "latitude":  36.105052,
+        "longitude":  128.384038
+    },
+    {
+        "stationCode":  "437152",
+        "stationName":  "원평동",
+        "latitude":  36.130742,
+        "longitude":  128.32579
+    },
+    {
+        "stationCode":  "437153",
+        "stationName":  "형곡동",
+        "latitude":  36.114033,
+        "longitude":  128.335603
+    },
+    {
+        "stationCode":  "437154",
+        "stationName":  "4공단",
+        "latitude":  36.141641,
+        "longitude":  128.438685
+    },
+    {
+        "stationCode":  "437156",
+        "stationName":  "진미동",
+        "latitude":  36.10605,
+        "longitude":  128.4187
+    },
+    {
+        "stationCode":  "437161",
+        "stationName":  "가흥동",
+        "latitude":  36.82066,
+        "longitude":  128.61209
+    },
+    {
+        "stationCode":  "437162",
+        "stationName":  "영주동",
+        "latitude":  36.82863,
+        "longitude":  128.62621
+    },
+    {
+        "stationCode":  "437171",
+        "stationName":  "중방동",
+        "latitude":  35.825174,
+        "longitude":  128.743217
+    },
+    {
+        "stationCode":  "437172",
+        "stationName":  "하양읍",
+        "latitude":  35.912903,
+        "longitude":  128.813758
+    },
+    {
+        "stationCode":  "437173",
+        "stationName":  "진량읍",
+        "latitude":  35.875737,
+        "longitude":  128.812259
+    },
+    {
+        "stationCode":  "437181",
+        "stationName":  "상주시",
+        "latitude":  36.428917,
+        "longitude":  128.157757
+    },
+    {
+        "stationCode":  "437191",
+        "stationName":  "칠곡군",
+        "latitude":  35.990702,
+        "longitude":  128.418493
+    },
+    {
+        "stationCode":  "437201",
+        "stationName":  "영덕읍",
+        "latitude":  36.420285,
+        "longitude":  129.3637254
+    },
+    {
+        "stationCode":  "437202",
+        "stationName":  "강구면",
+        "latitude":  36.363249,
+        "longitude":  129.389769
+    },
+    {
+        "stationCode":  "437203",
+        "stationName":  "영해면",
+        "latitude":  36.537527,
+        "longitude":  129.407086
+    },
+    {
+        "stationCode":  "437211",
+        "stationName":  "문경시",
+        "latitude":  36.58667,
+        "longitude":  128.18591
+    },
+    {
+        "stationCode":  "437221",
+        "stationName":  "성주군",
+        "latitude":  35.9174536,
+        "longitude":  128.2902229
+    },
+    {
+        "stationCode":  "437401",
+        "stationName":  "화북면",
+        "latitude":  36.112801,
+        "longitude":  128.92785
+    },
+    {
+        "stationCode":  "437402",
+        "stationName":  "영천시",
+        "latitude":  35.9729798,
+        "longitude":  128.9376783
+    },
+    {
+        "stationCode":  "437411",
+        "stationName":  "안계면(교외)",
+        "latitude":  36.3692,
+        "longitude":  128.456533
+    },
+    {
+        "stationCode":  "437412",
+        "stationName":  "의성읍",
+        "latitude":  36.35266,
+        "longitude":  128.69676
+    },
+    {
+        "stationCode":  "437413",
+        "stationName":  "안계면",
+        "latitude":  36.383964,
+        "longitude":  128.440179
+    },
+    {
+        "stationCode":  "437421",
+        "stationName":  "울진군",
+        "latitude":  36.9973684,
+        "longitude":  129.4027221
+    },
+    {
+        "stationCode":  "437431",
+        "stationName":  "석포면",
+        "latitude":  37.0485072,
+        "longitude":  129.065288
+    },
+    {
+        "stationCode":  "437432",
+        "stationName":  "봉화군청",
+        "latitude":  36.8924141,
+        "longitude":  128.7316017
+    },
+    {
+        "stationCode":  "437541",
+        "stationName":  "태하리",
+        "latitude":  37.518636,
+        "longitude":  130.7970965
+    },
+    {
+        "stationCode":  "437542",
+        "stationName":  "울릉읍",
+        "latitude":  37.488209,
+        "longitude":  130.9040474
+    },
+    {
+        "stationCode":  "437551",
+        "stationName":  "대가야읍",
+        "latitude":  35.7268791,
+        "longitude":  128.2823425
+    },
+    {
+        "stationCode":  "437571",
+        "stationName":  "영양군",
+        "latitude":  36.66707,
+        "longitude":  129.11228
+    },
+    {
+        "stationCode":  "437581",
+        "stationName":  "예천군",
+        "latitude":  36.576821,
+        "longitude":  128.472886
+    },
+    {
+        "stationCode":  "437591",
+        "stationName":  "화양읍",
+        "latitude":  35.64988,
+        "longitude":  128.70616
+    },
+    {
+        "stationCode":  "437901",
+        "stationName":  "포항항",
+        "latitude":  36.006021,
+        "longitude":  129.41491
+    },
+    {
+        "stationCode":  "525111",
+        "stationName":  "읍내동",
+        "latitude":  36.372778,
+        "longitude":  127.417222
+    },
+    {
+        "stationCode":  "525112",
+        "stationName":  "문평동",
+        "latitude":  36.446944,
+        "longitude":  127.404722
+    },
+    {
+        "stationCode":  "525121",
+        "stationName":  "문창동",
+        "latitude":  36.316111,
+        "longitude":  127.437778
+    },
+    {
+        "stationCode":  "525141",
+        "stationName":  "구성동",
+        "latitude":  36.372411,
+        "longitude":  127.373938
+    },
+    {
+        "stationCode":  "525142",
+        "stationName":  "노은동",
+        "latitude":  36.3682,
+        "longitude":  127.3185
+    },
+    {
+        "stationCode":  "525143",
+        "stationName":  "상대동(대전)",
+        "latitude":  36.3364108,
+        "longitude":  127.3349525
+    },
+    {
+        "stationCode":  "525144",
+        "stationName":  "관평동",
+        "latitude":  36.425168,
+        "longitude":  127.395931
+    },
+    {
+        "stationCode":  "525145",
+        "stationName":  "지족동",
+        "latitude":  36.376236,
+        "longitude":  127.323475
+    },
+    {
+        "stationCode":  "525151",
+        "stationName":  "대흥동1",
+        "latitude":  36.323889,
+        "longitude":  127.418333
+    },
+    {
+        "stationCode":  "525161",
+        "stationName":  "성남동1",
+        "latitude":  36.344444,
+        "longitude":  127.437222
+    },
+    {
+        "stationCode":  "525162",
+        "stationName":  "대성동",
+        "latitude":  36.3018429,
+        "longitude":  127.4602048
+    },
+    {
+        "stationCode":  "525171",
+        "stationName":  "정림동",
+        "latitude":  36.304667,
+        "longitude":  127.366717
+    },
+    {
+        "stationCode":  "525172",
+        "stationName":  "둔산동",
+        "latitude":  36.354444,
+        "longitude":  127.383056
+    },
+    {
+        "stationCode":  "525173",
+        "stationName":  "월평동",
+        "latitude":  36.351111,
+        "longitude":  127.354167
+    },
+    {
+        "stationCode":  "525174",
+        "stationName":  "비래동",
+        "latitude":  36.358897,
+        "longitude":  127.44741
+    },
+    {
+        "stationCode":  "533112",
+        "stationName":  "봉명동",
+        "latitude":  36.636989,
+        "longitude":  127.461759
+    },
+    {
+        "stationCode":  "533113",
+        "stationName":  "사천동",
+        "latitude":  36.66608,
+        "longitude":  127.474924
+    },
+    {
+        "stationCode":  "533114",
+        "stationName":  "용담동",
+        "latitude":  36.635997,
+        "longitude":  127.504028
+    },
+    {
+        "stationCode":  "533115",
+        "stationName":  "용암동",
+        "latitude":  36.608818,
+        "longitude":  127.501293
+    },
+    {
+        "stationCode":  "533116",
+        "stationName":  "복대동",
+        "latitude":  36.634423,
+        "longitude":  127.447045
+    },
+    {
+        "stationCode":  "534111",
+        "stationName":  "성황동",
+        "latitude":  36.814171,
+        "longitude":  127.152144
+    },
+    {
+        "stationCode":  "534112",
+        "stationName":  "백석동",
+        "latitude":  36.828034,
+        "longitude":  127.104606
+    },
+    {
+        "stationCode":  "534114",
+        "stationName":  "성성동",
+        "latitude":  36.839225,
+        "longitude":  127.137578
+    },
+    {
+        "stationCode":  "534115",
+        "stationName":  "성거읍",
+        "latitude":  36.883421,
+        "longitude":  127.207371
+    },
+    {
+        "stationCode":  "534116",
+        "stationName":  "신방동",
+        "latitude":  36.78279,
+        "longitude":  127.120668
+    },
+    {
+        "stationCode":  "534117",
+        "stationName":  "수신면",
+        "latitude":  36.736641,
+        "longitude":  127.269787
+    },
+    {
+        "stationCode":  "534341",
+        "stationName":  "사곡면",
+        "latitude":  36.526284,
+        "longitude":  127.030853
+    },
+    {
+        "stationCode":  "534342",
+        "stationName":  "공주",
+        "latitude":  36.446611,
+        "longitude":  127.11915
+    },
+    {
+        "stationCode":  "534343",
+        "stationName":  "탄천면",
+        "latitude":  36.3086,
+        "longitude":  127.06721
+    },
+    {
+        "stationCode":  "534411",
+        "stationName":  "부여읍",
+        "latitude":  36.275495,
+        "longitude":  126.911297
+    },
+    {
+        "stationCode":  "534421",
+        "stationName":  "독곶리",
+        "latitude":  36.993588,
+        "longitude":  126.358971
+    },
+    {
+        "stationCode":  "534422",
+        "stationName":  "동문동",
+        "latitude":  36.780177,
+        "longitude":  126.455459
+    },
+    {
+        "stationCode":  "534423",
+        "stationName":  "대산리",
+        "latitude":  36.937966,
+        "longitude":  126.43394
+    },
+    {
+        "stationCode":  "534424",
+        "stationName":  "성연면",
+        "latitude":  36.839,
+        "longitude":  126.46087
+    },
+    {
+        "stationCode":  "534433",
+        "stationName":  "송산면",
+        "latitude":  36.976453,
+        "longitude":  126.716298
+    },
+    {
+        "stationCode":  "534434",
+        "stationName":  "당진시청사",
+        "latitude":  36.889977,
+        "longitude":  126.645799
+    },
+    {
+        "stationCode":  "534435",
+        "stationName":  "합덕읍",
+        "latitude":  36.790498,
+        "longitude":  126.785915
+    },
+    {
+        "stationCode":  "534436",
+        "stationName":  "복운리",
+        "latitude":  36.944347,
+        "longitude":  126.783615
+    },
+    {
+        "stationCode":  "534441",
+        "stationName":  "모종동",
+        "latitude":  36.782917,
+        "longitude":  127.0145
+    },
+    {
+        "stationCode":  "534442",
+        "stationName":  "배방읍",
+        "latitude":  36.7738,
+        "longitude":  127.053851
+    },
+    {
+        "stationCode":  "534443",
+        "stationName":  "도고면",
+        "latitude":  36.762488,
+        "longitude":  126.888729
+    },
+    {
+        "stationCode":  "534444",
+        "stationName":  "둔포면",
+        "latitude":  36.914275,
+        "longitude":  127.059597
+    },
+    {
+        "stationCode":  "534445",
+        "stationName":  "인주면",
+        "latitude":  36.873396,
+        "longitude":  126.87978
+    },
+    {
+        "stationCode":  "534446",
+        "stationName":  "장재리",
+        "latitude":  36.784325,
+        "longitude":  127.099992
+    },
+    {
+        "stationCode":  "534448",
+        "stationName":  "송악면",
+        "latitude":  36.731582,
+        "longitude":  127.008906
+    },
+    {
+        "stationCode":  "534451",
+        "stationName":  "논산",
+        "latitude":  36.199272,
+        "longitude":  127.086981
+    },
+    {
+        "stationCode":  "534452",
+        "stationName":  "연무읍",
+        "latitude":  36.125022,
+        "longitude":  127.096762
+    },
+    {
+        "stationCode":  "534453",
+        "stationName":  "성동면",
+        "latitude":  36.215998,
+        "longitude":  127.043263
+    },
+    {
+        "stationCode":  "534461",
+        "stationName":  "파도리",
+        "latitude":  36.736316,
+        "longitude":  126.132168
+    },
+    {
+        "stationCode":  "534462",
+        "stationName":  "이원면",
+        "latitude":  36.869739,
+        "longitude":  126.280761
+    },
+    {
+        "stationCode":  "534463",
+        "stationName":  "태안읍",
+        "latitude":  36.746709,
+        "longitude":  126.301512
+    },
+    {
+        "stationCode":  "534464",
+        "stationName":  "격렬비열도",
+        "latitude":  36.62614,
+        "longitude":  125.5579
+    },
+    {
+        "stationCode":  "534465",
+        "stationName":  "원북면",
+        "latitude":  36.824238,
+        "longitude":  126.25722
+    },
+    {
+        "stationCode":  "534471",
+        "stationName":  "예산군",
+        "latitude":  36.687115,
+        "longitude":  126.832093
+    },
+    {
+        "stationCode":  "534472",
+        "stationName":  "삽교읍",
+        "latitude":  36.688131,
+        "longitude":  126.739314
+    },
+    {
+        "stationCode":  "534473",
+        "stationName":  "고덕면(충남)",
+        "latitude":  36.759735,
+        "longitude":  126.732312
+    },
+    {
+        "stationCode":  "534481",
+        "stationName":  "대천2동",
+        "latitude":  36.353251,
+        "longitude":  126.589768
+    },
+    {
+        "stationCode":  "534482",
+        "stationName":  "주교면",
+        "latitude":  36.390845,
+        "longitude":  126.569444
+    },
+    {
+        "stationCode":  "534484",
+        "stationName":  "외연도",
+        "latitude":  36.229272,
+        "longitude":  126.080791
+    },
+    {
+        "stationCode":  "534491",
+        "stationName":  "홍성읍",
+        "latitude":  36.597702,
+        "longitude":  126.655133
+    },
+    {
+        "stationCode":  "534492",
+        "stationName":  "내포",
+        "latitude":  36.6529558,
+        "longitude":  126.6677018
+    },
+    {
+        "stationCode":  "534501",
+        "stationName":  "금산읍",
+        "latitude":  36.107179,
+        "longitude":  127.490685
+    },
+    {
+        "stationCode":  "534502",
+        "stationName":  "청양읍",
+        "latitude":  36.455152,
+        "longitude":  126.804931
+    },
+    {
+        "stationCode":  "534503",
+        "stationName":  "정산면",
+        "latitude":  36.41488,
+        "longitude":  126.94505
+    },
+    {
+        "stationCode":  "534510",
+        "stationName":  "엄사면",
+        "latitude":  36.286987,
+        "longitude":  127.237919
+    },
+    {
+        "stationCode":  "534901",
+        "stationName":  "평택당진항",
+        "latitude":  36.968401,
+        "longitude":  126.821682
+    },
+    {
+        "stationCode":  "534902",
+        "stationName":  "대산항",
+        "latitude":  37.012575,
+        "longitude":  126.426621
+    },
+    {
+        "stationCode":  "534903",
+        "stationName":  "장항항",
+        "latitude":  36.00799,
+        "longitude":  126.690312
+    },
+    {
+        "stationCode":  "534904",
+        "stationName":  "평택당진항(당진항)",
+        "latitude":  36.98556,
+        "longitude":  126.746821
+    },
+    {
+        "stationCode":  "534905",
+        "stationName":  "태안항",
+        "latitude":  36.898586,
+        "longitude":  126.239162
+    },
+    {
+        "stationCode":  "534906",
+        "stationName":  "보령항",
+        "latitude":  36.401527,
+        "longitude":  126.487455
+    },
+    {
+        "stationCode":  "541111",
+        "stationName":  "조치원읍",
+        "latitude":  36.592906,
+        "longitude":  127.292253
+    },
+    {
+        "stationCode":  "541112",
+        "stationName":  "아름동",
+        "latitude":  36.51212,
+        "longitude":  127.24643
+    },
+    {
+        "stationCode":  "541113",
+        "stationName":  "한솔동",
+        "latitude":  36.474172,
+        "longitude":  127.252529
+    },
+    {
+        "stationCode":  "541114",
+        "stationName":  "부강면",
+        "latitude":  36.527029,
+        "longitude":  127.370516
+    },
+    {
+        "stationCode":  "541115",
+        "stationName":  "보람동",
+        "latitude":  36.479917,
+        "longitude":  127.292417
+    },
+    {
+        "stationCode":  "541116",
+        "stationName":  "전의면",
+        "latitude":  36.68121,
+        "longitude":  127.19634
+    },
+    {
+        "stationCode":  "632121",
+        "stationName":  "중앙동(강원)",
+        "latitude":  37.3528063,
+        "longitude":  127.9475408
+    },
+    {
+        "stationCode":  "632122",
+        "stationName":  "반곡동(명륜동)",
+        "latitude":  37.335732,
+        "longitude":  127.976971
+    },
+    {
+        "stationCode":  "632124",
+        "stationName":  "문막읍",
+        "latitude":  37.3125964,
+        "longitude":  127.8171686
+    },
+    {
+        "stationCode":  "632126",
+        "stationName":  "지정면",
+        "latitude":  37.371944,
+        "longitude":  127.875
+    },
+    {
+        "stationCode":  "632131",
+        "stationName":  "주문진읍",
+        "latitude":  37.8936111111,
+        "longitude":  128.8227777778
+    },
+    {
+        "stationCode":  "632132",
+        "stationName":  "옥천동",
+        "latitude":  37.7601328,
+        "longitude":  128.9028489
+    },
+    {
+        "stationCode":  "632133",
+        "stationName":  "초당동",
+        "latitude":  37.785132,
+        "longitude":  128.908776
+    },
+    {
+        "stationCode":  "632151",
+        "stationName":  "천곡동",
+        "latitude":  37.5247935,
+        "longitude":  129.1140452
+    },
+    {
+        "stationCode":  "632161",
+        "stationName":  "남양동1",
+        "latitude":  37.4425401,
+        "longitude":  129.168344
+    },
+    {
+        "stationCode":  "632171",
+        "stationName":  "평창읍",
+        "latitude":  37.3607189,
+        "longitude":  128.3889413
+    },
+    {
+        "stationCode":  "632371",
+        "stationName":  "북평면",
+        "latitude":  37.43005,
+        "longitude":  128.664717
+    },
+    {
+        "stationCode":  "632372",
+        "stationName":  "정선읍",
+        "latitude":  37.3797566,
+        "longitude":  128.6611257
+    },
+    {
+        "stationCode":  "632421",
+        "stationName":  "간성읍",
+        "latitude":  38.285319,
+        "longitude":  128.390769
+    },
+    {
+        "stationCode":  "632431",
+        "stationName":  "치악산",
+        "latitude":  37.360494,
+        "longitude":  128.12555
+    },
+    {
+        "stationCode":  "632432",
+        "stationName":  "횡성읍",
+        "latitude":  37.4898188,
+        "longitude":  127.9828934
+    },
+    {
+        "stationCode":  "632441",
+        "stationName":  "상리",
+        "latitude":  38.3807542,
+        "longitude":  128.4635415
+    },
+    {
+        "stationCode":  "632451",
+        "stationName":  "양양읍",
+        "latitude":  38.0752566,
+        "longitude":  128.6181141
+    },
+    {
+        "stationCode":  "632461",
+        "stationName":  "금호동",
+        "latitude":  38.2068718,
+        "longitude":  128.5881299
+    },
+    {
+        "stationCode":  "632472",
+        "stationName":  "갈말읍",
+        "latitude":  38.1466058,
+        "longitude":  127.3124628
+    },
+    {
+        "stationCode":  "632481",
+        "stationName":  "홍천읍",
+        "latitude":  37.6837538,
+        "longitude":  127.8800359
+    },
+    {
+        "stationCode":  "632491",
+        "stationName":  "영월읍",
+        "latitude":  37.1725568,
+        "longitude":  128.4551652
+    },
+    {
+        "stationCode":  "632501",
+        "stationName":  "화천읍",
+        "latitude":  38.1063175,
+        "longitude":  127.7080039
+    },
+    {
+        "stationCode":  "632511",
+        "stationName":  "황지동",
+        "latitude":  37.1626445,
+        "longitude":  128.9867779
+    },
+    {
+        "stationCode":  "632521",
+        "stationName":  "인제읍",
+        "latitude":  38.0595153,
+        "longitude":  128.1680504
+    },
+    {
+        "stationCode":  "632532",
+        "stationName":  "우천면",
+        "latitude":  37.459,
+        "longitude":  128.063
+    },
+    {
+        "stationCode":  "633122",
+        "stationName":  "호암동",
+        "latitude":  36.964567,
+        "longitude":  127.926158
+    },
+    {
+        "stationCode":  "633123",
+        "stationName":  "칠금동",
+        "latitude":  36.982086,
+        "longitude":  127.919206
+    },
+    {
+        "stationCode":  "633124",
+        "stationName":  "중앙탑면",
+        "latitude":  37.010228,
+        "longitude":  127.81517
+    },
+    {
+        "stationCode":  "633125",
+        "stationName":  "살미면",
+        "latitude":  36.905231,
+        "longitude":  127.964141
+    },
+    {
+        "stationCode":  "633131",
+        "stationName":  "장락동",
+        "latitude":  37.145137,
+        "longitude":  128.220664
+    },
+    {
+        "stationCode":  "633132",
+        "stationName":  "영천동",
+        "latitude":  37.125508,
+        "longitude":  128.198426
+    },
+    {
+        "stationCode":  "633133",
+        "stationName":  "청풍면",
+        "latitude":  0,
+        "longitude":  128.1675
+    },
+    {
+        "stationCode":  "633134",
+        "stationName":  "송학면",
+        "latitude":  37.183696,
+        "longitude":  128.271035
+    },
+    {
+        "stationCode":  "633211",
+        "stationName":  "오창읍",
+        "latitude":  36.713311,
+        "longitude":  127.420517
+    },
+    {
+        "stationCode":  "633213",
+        "stationName":  "산남동",
+        "latitude":  36.6132262,
+        "longitude":  127.4686138
+    },
+    {
+        "stationCode":  "633214",
+        "stationName":  "오송읍",
+        "latitude":  36.6313584,
+        "longitude":  127.3294723
+    },
+    {
+        "stationCode":  "633215",
+        "stationName":  "가덕면",
+        "latitude":  36.550344,
+        "longitude":  127.550333
+    },
+    {
+        "stationCode":  "633311",
+        "stationName":  "매포읍",
+        "latitude":  37.0334,
+        "longitude":  128.2957
+    },
+    {
+        "stationCode":  "633312",
+        "stationName":  "단성면",
+        "latitude":  36.93885,
+        "longitude":  128.32028
+    },
+    {
+        "stationCode":  "633313",
+        "stationName":  "단양읍",
+        "latitude":  36.987924,
+        "longitude":  128.364813
+    },
+    {
+        "stationCode":  "633361",
+        "stationName":  "청천면",
+        "latitude":  36.730926,
+        "longitude":  127.804682
+    },
+    {
+        "stationCode":  "633362",
+        "stationName":  "괴산읍",
+        "latitude":  36.8075573,
+        "longitude":  127.789237
+    },
+    {
+        "stationCode":  "633363",
+        "stationName":  "감물면",
+        "latitude":  36.836802,
+        "longitude":  127.874944
+    },
+    {
+        "stationCode":  "633411",
+        "stationName":  "진천읍",
+        "latitude":  36.8550153,
+        "longitude":  127.4413124
+    },
+    {
+        "stationCode":  "633412",
+        "stationName":  "덕산읍",
+        "latitude":  36.904796,
+        "longitude":  127.544593
+    },
+    {
+        "stationCode":  "633461",
+        "stationName":  "금왕",
+        "latitude":  36.994135,
+        "longitude":  127.604512
+    },
+    {
+        "stationCode":  "633462",
+        "stationName":  "음성읍",
+        "latitude":  36.928577,
+        "longitude":  127.6886158
+    },
+    {
+        "stationCode":  "633463",
+        "stationName":  "소이면",
+        "latitude":  36.923449,
+        "longitude":  127.75545
+    },
+    {
+        "stationCode":  "633471",
+        "stationName":  "영동읍",
+        "latitude":  36.172773,
+        "longitude":  127.777839
+    },
+    {
+        "stationCode":  "633472",
+        "stationName":  "황간면",
+        "latitude":  36.229445,
+        "longitude":  127.913258
+    },
+    {
+        "stationCode":  "633481",
+        "stationName":  "도안면",
+        "latitude":  36.813261,
+        "longitude":  127.615808
+    },
+    {
+        "stationCode":  "633482",
+        "stationName":  "증평읍",
+        "latitude":  36.767778,
+        "longitude":  127.605
+    },
+    {
+        "stationCode":  "633491",
+        "stationName":  "보은읍",
+        "latitude":  36.484771,
+        "longitude":  127.729903
+    },
+    {
+        "stationCode":  "634111",
+        "stationName":  "옥천읍",
+        "latitude":  36.305084,
+        "longitude":  127.570789
+    },
+    {
+        "stationCode":  "735111",
+        "stationName":  "삼천동",
+        "latitude":  35.798946,
+        "longitude":  127.121698
+    },
+    {
+        "stationCode":  "735114",
+        "stationName":  "팔복동",
+        "latitude":  35.851533,
+        "longitude":  127.087
+    },
+    {
+        "stationCode":  "735115",
+        "stationName":  "송천동",
+        "latitude":  35.867398,
+        "longitude":  127.117517
+    },
+    {
+        "stationCode":  "735116",
+        "stationName":  "서신동",
+        "latitude":  35.833725,
+        "longitude":  127.122751
+    },
+    {
+        "stationCode":  "735117",
+        "stationName":  "혁신동",
+        "latitude":  35.846502,
+        "longitude":  127.062725
+    },
+    {
+        "stationCode":  "735118",
+        "stationName":  "여의동",
+        "latitude":  35.869596,
+        "longitude":  127.074632
+    },
+    {
+        "stationCode":  "735119",
+        "stationName":  "효자동",
+        "latitude":  35.798146,
+        "longitude":  127.095423
+    },
+    {
+        "stationCode":  "735121",
+        "stationName":  "신풍동(군산)",
+        "latitude":  35.97285,
+        "longitude":  126.700733
+    },
+    {
+        "stationCode":  "735122",
+        "stationName":  "소룡동",
+        "latitude":  35.973333,
+        "longitude":  126.651417
+    },
+    {
+        "stationCode":  "735123",
+        "stationName":  "사정동",
+        "latitude":  35.964063,
+        "longitude":  126.753221
+    },
+    {
+        "stationCode":  "735124",
+        "stationName":  "옥산면",
+        "latitude":  35.93937,
+        "longitude":  126.74836
+    },
+    {
+        "stationCode":  "735125",
+        "stationName":  "비응도동",
+        "latitude":  35.94904,
+        "longitude":  126.58341
+    },
+    {
+        "stationCode":  "735126",
+        "stationName":  "말도",
+        "latitude":  35.858226,
+        "longitude":  126.315328
+    },
+    {
+        "stationCode":  "735127",
+        "stationName":  "소룡동2",
+        "latitude":  35.959167,
+        "longitude":  126.596692
+    },
+    {
+        "stationCode":  "735131",
+        "stationName":  "삼기면",
+        "latitude":  36.0202555,
+        "longitude":  126.9838398
+    },
+    {
+        "stationCode":  "735133",
+        "stationName":  "팔봉동",
+        "latitude":  35.961633,
+        "longitude":  127.004233
+    },
+    {
+        "stationCode":  "735134",
+        "stationName":  "모현동",
+        "latitude":  35.9546,
+        "longitude":  126.9414
+    },
+    {
+        "stationCode":  "735135",
+        "stationName":  "용동면",
+        "latitude":  36.1097343,
+        "longitude":  126.9915668
+    },
+    {
+        "stationCode":  "735136",
+        "stationName":  "함열읍",
+        "latitude":  36.07865,
+        "longitude":  126.96658
+    },
+    {
+        "stationCode":  "735137",
+        "stationName":  "춘포면",
+        "latitude":  35.90103,
+        "longitude":  127.005272
+    },
+    {
+        "stationCode":  "735138",
+        "stationName":  "여산면",
+        "latitude":  36.059713,
+        "longitude":  127.08331
+    },
+    {
+        "stationCode":  "735139",
+        "stationName":  "금마면",
+        "latitude":  35.985621,
+        "longitude":  127.047468
+    },
+    {
+        "stationCode":  "735141",
+        "stationName":  "연지동",
+        "latitude":  35.568445,
+        "longitude":  126.845886
+    },
+    {
+        "stationCode":  "735142",
+        "stationName":  "신태인",
+        "latitude":  35.688298,
+        "longitude":  126.88977
+    },
+    {
+        "stationCode":  "735143",
+        "stationName":  "영파동",
+        "latitude":  35.608889,
+        "longitude":  126.852778
+    },
+    {
+        "stationCode":  "735151",
+        "stationName":  "죽항동",
+        "latitude":  35.409278,
+        "longitude":  127.384754
+    },
+    {
+        "stationCode":  "735152",
+        "stationName":  "운봉읍",
+        "latitude":  35.439481,
+        "longitude":  127.529153
+    },
+    {
+        "stationCode":  "735161",
+        "stationName":  "고창읍",
+        "latitude":  35.438094,
+        "longitude":  126.71279
+    },
+    {
+        "stationCode":  "735162",
+        "stationName":  "심원면",
+        "latitude":  35.5241766,
+        "longitude":  126.5508918
+    },
+    {
+        "stationCode":  "735171",
+        "stationName":  "부안읍",
+        "latitude":  35.724299,
+        "longitude":  126.734415
+    },
+    {
+        "stationCode":  "735172",
+        "stationName":  "새만금",
+        "latitude":  35.6971,
+        "longitude":  126.55916
+    },
+    {
+        "stationCode":  "735173",
+        "stationName":  "계화면",
+        "latitude":  35.761674,
+        "longitude":  126.698103
+    },
+    {
+        "stationCode":  "735181",
+        "stationName":  "요촌동",
+        "latitude":  35.80491,
+        "longitude":  126.891416
+    },
+    {
+        "stationCode":  "735182",
+        "stationName":  "광활면",
+        "latitude":  35.8357126,
+        "longitude":  126.7404835
+    },
+    {
+        "stationCode":  "735191",
+        "stationName":  "고산면",
+        "latitude":  35.976403,
+        "longitude":  127.205523
+    },
+    {
+        "stationCode":  "735192",
+        "stationName":  "봉동읍",
+        "latitude":  35.941567,
+        "longitude":  127.165783
+    },
+    {
+        "stationCode":  "735193",
+        "stationName":  "구이면",
+        "latitude":  35.728611,
+        "longitude":  127.136111
+    },
+    {
+        "stationCode":  "735201",
+        "stationName":  "진안읍",
+        "latitude":  35.797189,
+        "longitude":  127.434893
+    },
+    {
+        "stationCode":  "735351",
+        "stationName":  "운암면",
+        "latitude":  35.610533,
+        "longitude":  127.186217
+    },
+    {
+        "stationCode":  "735361",
+        "stationName":  "임실읍",
+        "latitude":  35.614526,
+        "longitude":  127.286329
+    },
+    {
+        "stationCode":  "735362",
+        "stationName":  "관촌면",
+        "latitude":  35.673703,
+        "longitude":  127.270625
+    },
+    {
+        "stationCode":  "735371",
+        "stationName":  "무주읍",
+        "latitude":  36.008716,
+        "longitude":  127.662077
+    },
+    {
+        "stationCode":  "735372",
+        "stationName":  "안성면",
+        "latitude":  35.860351,
+        "longitude":  127.654429
+    },
+    {
+        "stationCode":  "735381",
+        "stationName":  "순창읍",
+        "latitude":  35.3744761,
+        "longitude":  127.1373331
+    },
+    {
+        "stationCode":  "735391",
+        "stationName":  "장수읍",
+        "latitude":  35.6473136,
+        "longitude":  127.5211775
+    },
+    {
+        "stationCode":  "735392",
+        "stationName":  "장계면",
+        "latitude":  35.72812,
+        "longitude":  127.587812
+    },
+    {
+        "stationCode":  "735520",
+        "stationName":  "서천읍",
+        "latitude":  36.076309,
+        "longitude":  126.698383
+    },
+    {
+        "stationCode":  "735521",
+        "stationName":  "서면",
+        "latitude":  36.15287,
+        "longitude":  126.549494
+    },
+    {
+        "stationCode":  "735522",
+        "stationName":  "장항읍",
+        "latitude":  36.010924,
+        "longitude":  126.68819
+    },
+    {
+        "stationCode":  "735601",
+        "stationName":  "청송읍",
+        "latitude":  36.429289,
+        "longitude":  129.056178
+    },
+    {
+        "stationCode":  "735901",
+        "stationName":  "군산항",
+        "latitude":  35.974693,
+        "longitude":  126.58676
+    },
+    {
+        "stationCode":  "823611",
+        "stationName":  "신흥",
+        "latitude":  37.468333,
+        "longitude":  126.635
+    },
+    {
+        "stationCode":  "823612",
+        "stationName":  "서해",
+        "latitude":  37.460709,
+        "longitude":  126.631266
+    },
+    {
+        "stationCode":  "823613",
+        "stationName":  "영종",
+        "latitude":  37.494835,
+        "longitude":  126.563919
+    },
+    {
+        "stationCode":  "823621",
+        "stationName":  "송림",
+        "latitude":  37.473818,
+        "longitude":  126.643199
+    },
+    {
+        "stationCode":  "823631",
+        "stationName":  "구월동",
+        "latitude":  37.449722,
+        "longitude":  126.724167
+    },
+    {
+        "stationCode":  "823632",
+        "stationName":  "숭의",
+        "latitude":  37.4725,
+        "longitude":  126.6686
+    },
+    {
+        "stationCode":  "823633",
+        "stationName":  "석바위",
+        "latitude":  37.457778,
+        "longitude":  126.690833
+    },
+    {
+        "stationCode":  "823634",
+        "stationName":  "부평역",
+        "latitude":  37.490447,
+        "longitude":  126.723486
+    },
+    {
+        "stationCode":  "823636",
+        "stationName":  "남동",
+        "latitude":  37.441164,
+        "longitude":  126.706817
+    },
+    {
+        "stationCode":  "823637",
+        "stationName":  "주안",
+        "latitude":  37.455474,
+        "longitude":  126.692888
+    },
+    {
+        "stationCode":  "823641",
+        "stationName":  "부평",
+        "latitude":  37.499184,
+        "longitude":  126.723415
+    },
+    {
+        "stationCode":  "823651",
+        "stationName":  "연희",
+        "latitude":  37.545556,
+        "longitude":  126.675833
+    },
+    {
+        "stationCode":  "823652",
+        "stationName":  "검단",
+        "latitude":  37.602041,
+        "longitude":  126.661444
+    },
+    {
+        "stationCode":  "823653",
+        "stationName":  "중봉",
+        "latitude":  37.50353,
+        "longitude":  126.64794
+    },
+    {
+        "stationCode":  "823662",
+        "stationName":  "계산",
+        "latitude":  37.546111,
+        "longitude":  126.730278
+    },
+    {
+        "stationCode":  "823663",
+        "stationName":  "효성",
+        "latitude":  37.52922,
+        "longitude":  126.71511
+    },
+    {
+        "stationCode":  "823664",
+        "stationName":  "임학",
+        "latitude":  37.543224,
+        "longitude":  126.737849
+    },
+    {
+        "stationCode":  "823671",
+        "stationName":  "고잔",
+        "latitude":  37.404839,
+        "longitude":  126.697158
+    },
+    {
+        "stationCode":  "823672",
+        "stationName":  "서창",
+        "latitude":  37.4274,
+        "longitude":  126.7461
+    },
+    {
+        "stationCode":  "823681",
+        "stationName":  "석남",
+        "latitude":  37.502778,
+        "longitude":  126.674722
+    },
+    {
+        "stationCode":  "823691",
+        "stationName":  "송해",
+        "latitude":  37.764444,
+        "longitude":  126.463333
+    },
+    {
+        "stationCode":  "823701",
+        "stationName":  "동춘",
+        "latitude":  37.409493,
+        "longitude":  126.678309
+    },
+    {
+        "stationCode":  "823702",
+        "stationName":  "운서",
+        "latitude":  37.49659,
+        "longitude":  126.487769
+    },
+    {
+        "stationCode":  "823703",
+        "stationName":  "송현",
+        "latitude":  37.480664,
+        "longitude":  126.63582
+    },
+    {
+        "stationCode":  "823704",
+        "stationName":  "논현",
+        "latitude":  37.404167,
+        "longitude":  126.726111
+    },
+    {
+        "stationCode":  "823705",
+        "stationName":  "청라",
+        "latitude":  37.537745,
+        "longitude":  126.63879
+    },
+    {
+        "stationCode":  "823706",
+        "stationName":  "송도",
+        "latitude":  37.382084,
+        "longitude":  126.654663
+    },
+    {
+        "stationCode":  "823707",
+        "stationName":  "아암",
+        "latitude":  37.40508,
+        "longitude":  126.63227
+    },
+    {
+        "stationCode":  "823708",
+        "stationName":  "동막",
+        "latitude":  37.391734,
+        "longitude":  126.671669
+    },
+    {
+        "stationCode":  "823801",
+        "stationName":  "원당",
+        "latitude":  37.5941,
+        "longitude":  126.6986
+    },
+    {
+        "stationCode":  "823802",
+        "stationName":  "길상",
+        "latitude":  37.640887,
+        "longitude":  126.490972
+    },
+    {
+        "stationCode":  "823803",
+        "stationName":  "삼산",
+        "latitude":  37.51279,
+        "longitude":  126.73643
+    },
+    {
+        "stationCode":  "823901",
+        "stationName":  "경인항",
+        "latitude":  37.566459,
+        "longitude":  126.595122
+    },
+    {
+        "stationCode":  "823902",
+        "stationName":  "인천항",
+        "latitude":  37.463043,
+        "longitude":  126.624209
+    },
+    {
+        "stationCode":  "823903",
+        "stationName":  "인천 신항",
+        "latitude":  37.353438,
+        "longitude":  126.627168
+    },
+    {
+        "stationCode":  "823904",
+        "stationName":  "인천 북항",
+        "latitude":  37.496332,
+        "longitude":  126.643072
+    },
+    {
+        "stationCode":  "823905",
+        "stationName":  "인천 남항",
+        "latitude":  37.443333,
+        "longitude":  126.602777
+    },
+    {
+        "stationCode":  "831151",
+        "stationName":  "소사본동",
+        "latitude":  37.4800328,
+        "longitude":  126.7999056
+    },
+    {
+        "stationCode":  "831152",
+        "stationName":  "내동",
+        "latitude":  37.5203,
+        "longitude":  126.7737
+    },
+    {
+        "stationCode":  "831153",
+        "stationName":  "중2동",
+        "latitude":  37.493899999999996,
+        "longitude":  126.7701
+    },
+    {
+        "stationCode":  "831154",
+        "stationName":  "오정동",
+        "latitude":  37.5278,
+        "longitude":  126.7967
+    },
+    {
+        "stationCode":  "831155",
+        "stationName":  "송내대로(중동)",
+        "latitude":  37.5056,
+        "longitude":  126.759
+    },
+    {
+        "stationCode":  "831481",
+        "stationName":  "석모리",
+        "latitude":  37.70805,
+        "longitude":  126.28135
+    },
+    {
+        "stationCode":  "831491",
+        "stationName":  "덕적도",
+        "latitude":  37.233041,
+        "longitude":  126.149272
+    },
+    {
+        "stationCode":  "831492",
+        "stationName":  "백령도",
+        "latitude":  37.938413,
+        "longitude":  124.645669
+    },
+    {
+        "stationCode":  "831493",
+        "stationName":  "영흥",
+        "latitude":  37.255942,
+        "longitude":  126.483536
+    },
+    {
+        "stationCode":  "831494",
+        "stationName":  "연평도",
+        "latitude":  37.652788,
+        "longitude":  125.652904
+    },
+    {
+        "stationCode":  "831495",
+        "stationName":  "울도",
+        "latitude":  37.033578,
+        "longitude":  125.996225
+    }
+]

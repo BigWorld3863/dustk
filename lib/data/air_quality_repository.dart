@@ -34,14 +34,35 @@ class AirQualityRepository {
     final snapshot = await _firestore
         .collection('airQualityLatest')
         .doc(stationCode)
-        .get();
+        .get(const GetOptions(source: Source.server));
 
     return _readingFromSnapshot(snapshot);
   }
 
-  Future<DustReading> fetchNearestStation() async {
-    final station = await _locator.findNearestStation();
+  Future<DustReading> fetchNearestStation({
+    bool preferLastKnownPosition = false,
+  }) async {
+    final station = await _locator.findNearestStation(
+      preferLastKnownPosition: preferLastKnownPosition,
+    );
     return fetchStation(station.stationCode);
+  }
+
+  Future<DustReading> refreshNearestStation({
+    String? currentStationCode,
+  }) async {
+    final currentReadingFuture = currentStationCode == null
+        ? null
+        : fetchStation(currentStationCode);
+    final nearestStationFuture = _locator.findNearestStation();
+    final nearestStation = await nearestStationFuture;
+
+    if (currentReadingFuture != null &&
+        nearestStation.stationCode == currentStationCode) {
+      return currentReadingFuture;
+    }
+
+    return fetchStation(nearestStation.stationCode);
   }
 
   DustReading _readingFromSnapshot(

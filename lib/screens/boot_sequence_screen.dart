@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 
+import '../data/air_quality_cache_store.dart';
 import '../data/air_quality_repository.dart';
+import '../data/network_status.dart';
 import '../models/air_grade.dart';
 import '../models/dust_reading.dart';
 import '../theme/terminal_theme.dart';
@@ -68,7 +70,11 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
 
   Future<void> _completeWhenReady() async {
     _booting = true;
+    final minimumBoot = Future<void>.delayed(
+      const Duration(milliseconds: 1500),
+    );
     final initialReading = await _loadInitialReading();
+    await minimumBoot;
     if (!mounted) {
       return;
     }
@@ -113,9 +119,24 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
 
   Future<DustReading?> _loadInitialReading() async {
     try {
-      return Firebase.apps.isEmpty
-          ? _fallbackReading
-          : await AirQualityRepository().fetchNearestStation();
+      if (Firebase.apps.isEmpty) {
+        return _fallbackReading;
+      }
+
+      if (!await const NetworkStatus().isConnected) {
+        return null;
+      }
+
+      final cached = await const AirQualityCacheStore().loadLastReading();
+      if (cached != null && cached.isFreshAt(DateTime.now())) {
+        return cached.reading;
+      }
+
+      final reading = await AirQualityRepository().fetchNearestStation(
+        preferLastKnownPosition: true,
+      );
+      await const AirQualityCacheStore().saveLastReading(reading);
+      return reading;
     } catch (_) {
       return null;
     }

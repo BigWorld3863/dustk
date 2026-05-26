@@ -1,30 +1,29 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 
-class MonitoringStation {
-  const MonitoringStation({
-    required this.stationCode,
-    required this.stationName,
-    required this.latitude,
-    required this.longitude,
-  });
-
-  final String stationCode;
-  final String stationName;
-  final double latitude;
-  final double longitude;
-}
+import '../models/monitoring_station.dart';
+import 'air_quality_cache_store.dart';
 
 class StationLocator {
-  StationLocator({FirebaseFirestore? firestore})
-    : _firestore = firestore ?? FirebaseFirestore.instance;
+  StationLocator({
+    FirebaseFirestore? firestore,
+    AirQualityCacheStore cacheStore = const AirQualityCacheStore(),
+  }) : _firestore = firestore ?? FirebaseFirestore.instance,
+       _cacheStore = cacheStore;
 
   final FirebaseFirestore _firestore;
+  final AirQualityCacheStore _cacheStore;
+  static const _lastKnownPositionMaxAge = Duration(minutes: 30);
 
-  Future<MonitoringStation> findNearestStation() async {
-    final positionFuture = _currentPosition();
+  Future<MonitoringStation> findNearestStation({
+    bool preferLastKnownPosition = false,
+  }) async {
+    final positionFuture = _position(preferLastKnownPosition);
     final stationsFuture = _loadStations();
     final position = await positionFuture;
     final stations = await stationsFuture;
@@ -51,7 +50,36 @@ class StationLocator {
     return nearest!;
   }
 
+  Future<Position> _position(bool preferLastKnownPosition) async {
+    await _ensureLocationReady();
+
+    if (preferLastKnownPosition) {
+      final lastKnown = await Geolocator.getLastKnownPosition();
+      if (lastKnown != null && _isRecentPosition(lastKnown)) {
+        return lastKnown;
+      }
+    }
+
+    return _currentPosition();
+  }
+
+  bool _isRecentPosition(Position position) {
+    final age = DateTime.now().difference(position.timestamp);
+    return !age.isNegative && age <= _lastKnownPositionMaxAge;
+  }
+
   Future<Position> _currentPosition() async {
+    await _ensureLocationReady();
+
+    return Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        timeLimit: Duration(seconds: 8),
+      ),
+    );
+  }
+
+  Future<void> _ensureLocationReady() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw StateError('Location service is disabled.');
@@ -66,16 +94,47 @@ class StationLocator {
         permission == LocationPermission.deniedForever) {
       throw StateError('Location permission is denied.');
     }
-
-    return Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        timeLimit: Duration(seconds: 8),
-      ),
-    );
   }
 
   Future<List<MonitoringStation>> _loadStations() async {
+    final cached = await _cacheStore.loadStations();
+    final now = DateTime.now();
+    if (cached != null &&
+        !cached.cachedAt.isBefore(
+          AirQualityCacheStore.currentStationRefreshSlot(now),
+        )) {
+      return cached.stations;
+    }
+
+    if (cached != null) {
+      unawaited(_refreshStationsCache());
+      return cached.stations;
+    }
+
+    final seedStations = await _loadStationsFromSeed();
+    if (seedStations.isNotEmpty) {
+      unawaited(_refreshStationsCache());
+      return seedStations;
+    }
+
+    return _loadStationsFromServerAndSave();
+  }
+
+  Future<void> _refreshStationsCache() async {
+    try {
+      await _loadStationsFromServerAndSave();
+    } catch (_) {
+      // A stale cache or bundled seed is enough for station lookup fallback.
+    }
+  }
+
+  Future<List<MonitoringStation>> _loadStationsFromServerAndSave() async {
+    final stations = await _loadStationsFromServer();
+    await _cacheStore.saveStations(stations);
+    return stations;
+  }
+
+  Future<List<MonitoringStation>> _loadStationsFromServer() async {
     final snapshot = await _firestore.collection('stations').get();
     if (snapshot.metadata.isFromCache) {
       throw StateError('Station data is from offline cache.');
@@ -85,6 +144,20 @@ class StationLocator {
         .map(_stationFromSnapshot)
         .whereType<MonitoringStation>()
         .toList(growable: false);
+  }
+
+  Future<List<MonitoringStation>> _loadStationsFromSeed() async {
+    try {
+      final raw = await rootBundle.loadString('assets/data/stations_seed.json');
+      final normalized = raw.replaceFirst('\uFEFF', '').trimLeft();
+      final decoded = jsonDecode(normalized) as List<dynamic>;
+      return decoded
+          .map(_stationFromSeedJson)
+          .whereType<MonitoringStation>()
+          .toList(growable: false);
+    } catch (_) {
+      return const [];
+    }
   }
 
   MonitoringStation? _stationFromSnapshot(
@@ -102,6 +175,28 @@ class StationLocator {
     return MonitoringStation(
       stationCode: _stringValue(data['stationCode']) ?? snapshot.id,
       stationName: _stringValue(data['stationName']) ?? snapshot.id,
+      latitude: latitude,
+      longitude: longitude,
+    );
+  }
+
+  MonitoringStation? _stationFromSeedJson(Object? value) {
+    final data = _map(value);
+    final latitude = _doubleValue(data['latitude']);
+    final longitude = _doubleValue(data['longitude']);
+    final stationCode = _stringValue(data['stationCode']);
+    final stationName = _stringValue(data['stationName']);
+
+    if (latitude == null ||
+        longitude == null ||
+        stationCode == null ||
+        stationName == null) {
+      return null;
+    }
+
+    return MonitoringStation(
+      stationCode: stationCode,
+      stationName: stationName,
       latitude: latitude,
       longitude: longitude,
     );
@@ -137,6 +232,9 @@ class StationLocator {
   Map<String, dynamic> _map(Object? value) {
     if (value is Map<String, dynamic>) {
       return value;
+    }
+    if (value is Map) {
+      return Map<String, dynamic>.from(value);
     }
 
     return const {};
