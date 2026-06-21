@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
@@ -682,19 +683,21 @@ class _DashboardFrameState extends State<_DashboardFrame> {
                                 DustMetrics(reading: widget.reading),
                                 const SizedBox(height: 12),
                                 TerminalMascot(grade: widget.reading.grade),
-                                const SizedBox(height: 12),
-                                GradeCommandRow(
-                                  selected: widget.reading.grade,
-                                  onSelected: widget.onSelectGrade,
-                                ),
-                                const SizedBox(height: 12),
-                                KernelLog(
-                                  reading: widget.reading,
-                                  locating: widget.locating,
-                                  debugMode: widget.debugMode,
-                                  onCycle: widget.onCycleGrade,
-                                  onModeToggle: widget.onToggleDebugMode,
-                                ),
+                                if (kDebugMode) ...[
+                                  const SizedBox(height: 12),
+                                  GradeCommandRow(
+                                    selected: widget.reading.grade,
+                                    onSelected: widget.onSelectGrade,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  KernelLog(
+                                    reading: widget.reading,
+                                    locating: widget.locating,
+                                    debugMode: widget.debugMode,
+                                    onCycle: widget.onCycleGrade,
+                                    onModeToggle: widget.onToggleDebugMode,
+                                  ),
+                                ],
                               ],
                             ),
                           ),
