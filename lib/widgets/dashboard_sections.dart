@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/air_grade.dart';
+import '../models/air_quality_standard.dart';
 import '../models/dust_reading.dart';
 import '../theme/terminal_theme.dart';
 import 'crt_widgets.dart';
@@ -665,6 +667,484 @@ class KernelLog extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class DashboardSettingsPanel extends StatefulWidget {
+  const DashboardSettingsPanel({
+    super.key,
+    required this.settings,
+    required this.onModeChanged,
+    required this.onCustomApplied,
+  });
+
+  final AirQualityStandardSettings settings;
+  final ValueChanged<AirQualityStandardMode> onModeChanged;
+  final ValueChanged<AirQualityThresholds> onCustomApplied;
+
+  @override
+  State<DashboardSettingsPanel> createState() =>
+      _DashboardSettingsPanelState();
+}
+
+class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
+  final GlobalKey _customEditorKey = GlobalKey();
+  late final TextEditingController _pm10GoodController;
+  late final TextEditingController _pm10NormalController;
+  late final TextEditingController _pm10BadController;
+  late final TextEditingController _pm25GoodController;
+  late final TextEditingController _pm25NormalController;
+  late final TextEditingController _pm25BadController;
+
+  bool _expanded = false;
+  bool _hasValidationError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final thresholds = widget.settings.customThresholds;
+    _pm10GoodController = _controller(thresholds.pm10GoodMax);
+    _pm10NormalController = _controller(thresholds.pm10NormalMax);
+    _pm10BadController = _controller(thresholds.pm10BadMax);
+    _pm25GoodController = _controller(thresholds.pm25GoodMax);
+    _pm25NormalController = _controller(thresholds.pm25NormalMax);
+    _pm25BadController = _controller(thresholds.pm25BadMax);
+  }
+
+  @override
+  void didUpdateWidget(covariant DashboardSettingsPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_sameThresholds(
+      oldWidget.settings.customThresholds,
+      widget.settings.customThresholds,
+    )) {
+      _setControllers(widget.settings.customThresholds);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pm10GoodController.dispose();
+    _pm10NormalController.dispose();
+    _pm10BadController.dispose();
+    _pm25GoodController.dispose();
+    _pm25NormalController.dispose();
+    _pm25BadController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    final dim = dimForTerminalColor(accent);
+    final customEnabled =
+        widget.settings.mode == AirQualityStandardMode.custom;
+
+    return TerminalPanel(
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: () {
+              final expanding = !_expanded;
+              setState(() => _expanded = expanding);
+              if (expanding) {
+                _revealExpandedContent(
+                  revealCustomEditor:
+                      widget.settings.mode == AirQualityStandardMode.custom,
+                );
+              }
+            },
+            child: SizedBox(
+              height: 34,
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: TerminalText(
+                      'SETTINGS',
+                      size: 12,
+                      weight: FontWeight.w900,
+                      glow: true,
+                    ),
+                  ),
+                  Icon(
+                    _expanded
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    color: accent,
+                    size: 20,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            child: !_expanded
+                ? const SizedBox.shrink()
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 8),
+                      const TerminalLine(),
+                      const SizedBox(height: 10),
+                      InkWell(
+                        onTap: () {
+                          final enablingCustom = !customEnabled;
+                          if (!enablingCustom) {
+                            setState(() {
+                              _setControllers(
+                                widget.settings.customThresholds,
+                              );
+                              _hasValidationError = false;
+                            });
+                          }
+                          widget.onModeChanged(
+                            enablingCustom
+                                ? AirQualityStandardMode.custom
+                                : AirQualityStandardMode.korea,
+                          );
+                          if (enablingCustom) {
+                            _revealExpandedContent(revealCustomEditor: true);
+                          }
+                        },
+                        child: SizedBox(
+                          height: 38,
+                          child: Row(
+                            children: [
+                              IgnorePointer(
+                                child: Checkbox(
+                                  value: customEnabled,
+                                  onChanged: (_) {},
+                                  checkColor: terminalBlack,
+                                  fillColor:
+                                      WidgetStateProperty.resolveWith<Color?>(
+                                        (states) =>
+                                            states.contains(
+                                              WidgetState.selected,
+                                            )
+                                            ? accent
+                                            : Colors.transparent,
+                                      ),
+                                  side: BorderSide(
+                                    color: customEnabled ? accent : dim,
+                                    width: 1.4,
+                                  ),
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.zero,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              TerminalText(
+                                '커스텀 미세먼지 기준 사용',
+                                size: 11,
+                                color: customEnabled ? accent : dim,
+                                weight: FontWeight.w900,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (customEnabled) ...[
+                        const SizedBox(height: 14),
+                        _PollutantThresholdEditor(
+                          key: _customEditorKey,
+                          label: 'PM10',
+                          controllers: [
+                            _pm10GoodController,
+                            _pm10NormalController,
+                            _pm10BadController,
+                          ],
+                          baseSliderMax: 300,
+                        ),
+                        const SizedBox(height: 12),
+                        _PollutantThresholdEditor(
+                          label: 'PM2.5',
+                          controllers: [
+                            _pm25GoodController,
+                            _pm25NormalController,
+                            _pm25BadController,
+                          ],
+                          baseSliderMax: 150,
+                        ),
+                        if (_hasValidationError) ...[
+                          const SizedBox(height: 8),
+                          const TerminalText(
+                            'ERR: GOOD < NORMAL < BAD',
+                            size: 11,
+                            color: terminalRed,
+                            weight: FontWeight.w900,
+                          ),
+                        ],
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TerminalActionButton(
+                                label: 'RESET',
+                                onTap: _reset,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: TerminalActionButton(
+                                label: 'APPLY',
+                                onTap: _apply,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  TextEditingController _controller(int value) {
+    return TextEditingController(text: value.toString());
+  }
+
+  void _revealExpandedContent({bool revealCustomEditor = false}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      if (!mounted) {
+        return;
+      }
+      final targetContext = revealCustomEditor
+          ? _customEditorKey.currentContext ?? context
+          : context;
+      if (!targetContext.mounted) {
+        return;
+      }
+      await Scrollable.ensureVisible(
+        targetContext,
+        alignment: revealCustomEditor ? 0.12 : 1,
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  void _reset() {
+    setState(() {
+      _setControllers(AirQualityThresholds.korea);
+      _hasValidationError = false;
+    });
+  }
+
+  void _apply() {
+    final thresholds = AirQualityThresholds(
+      pm10GoodMax: _valueOf(_pm10GoodController),
+      pm10NormalMax: _valueOf(_pm10NormalController),
+      pm10BadMax: _valueOf(_pm10BadController),
+      pm25GoodMax: _valueOf(_pm25GoodController),
+      pm25NormalMax: _valueOf(_pm25NormalController),
+      pm25BadMax: _valueOf(_pm25BadController),
+    );
+
+    if (!thresholds.isValid) {
+      setState(() => _hasValidationError = true);
+      return;
+    }
+
+    setState(() => _hasValidationError = false);
+    FocusManager.instance.primaryFocus?.unfocus();
+    widget.onCustomApplied(thresholds);
+  }
+
+  int _valueOf(TextEditingController controller) {
+    return int.tryParse(controller.text) ?? -1;
+  }
+
+  void _setControllers(AirQualityThresholds thresholds) {
+    _pm10GoodController.text = thresholds.pm10GoodMax.toString();
+    _pm10NormalController.text = thresholds.pm10NormalMax.toString();
+    _pm10BadController.text = thresholds.pm10BadMax.toString();
+    _pm25GoodController.text = thresholds.pm25GoodMax.toString();
+    _pm25NormalController.text = thresholds.pm25NormalMax.toString();
+    _pm25BadController.text = thresholds.pm25BadMax.toString();
+  }
+
+  bool _sameThresholds(
+    AirQualityThresholds first,
+    AirQualityThresholds second,
+  ) {
+    return first.pm10GoodMax == second.pm10GoodMax &&
+        first.pm10NormalMax == second.pm10NormalMax &&
+        first.pm10BadMax == second.pm10BadMax &&
+        first.pm25GoodMax == second.pm25GoodMax &&
+        first.pm25NormalMax == second.pm25NormalMax &&
+        first.pm25BadMax == second.pm25BadMax;
+  }
+}
+
+class _PollutantThresholdEditor extends StatelessWidget {
+  const _PollutantThresholdEditor({
+    super.key,
+    required this.label,
+    required this.controllers,
+    required this.baseSliderMax,
+  });
+
+  final String label;
+  final List<TextEditingController> controllers;
+  final int baseSliderMax;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalText(label, size: 13, weight: FontWeight.w900, glow: true),
+        const SizedBox(height: 4),
+        for (var index = 0; index < controllers.length; index++) ...[
+          _ThresholdSliderRow(
+            label: const ['GOOD', 'NORMAL', 'BAD'][index],
+            controllers: controllers,
+            index: index,
+            baseSliderMax: baseSliderMax,
+          ),
+          if (index != controllers.length - 1) const SizedBox(height: 2),
+        ],
+      ],
+    );
+  }
+}
+
+class _ThresholdSliderRow extends StatelessWidget {
+  const _ThresholdSliderRow({
+    required this.label,
+    required this.controllers,
+    required this.index,
+    required this.baseSliderMax,
+  });
+
+  final String label;
+  final List<TextEditingController> controllers;
+  final int index;
+  final int baseSliderMax;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    final dim = dimForTerminalColor(accent);
+    final faint = faintForTerminalColor(accent);
+
+    return ListenableBuilder(
+      listenable: Listenable.merge(controllers),
+      builder: (context, _) {
+        final values = [for (final controller in controllers) _value(controller)];
+        final minimum = switch (index) {
+          0 => 0,
+          1 => values[0] + 1,
+          _ => values[1] + 1,
+        };
+        final dynamicMaximum = math.max(
+          baseSliderMax,
+          ((values[index] + 49) ~/ 50) * 50,
+        );
+        final maximum = switch (index) {
+          0 => math.max(minimum, values[1] - 1),
+          1 => math.max(minimum, values[2] - 1),
+          _ => math.max(minimum, dynamicMaximum),
+        };
+        final sliderValue = values[index].clamp(minimum, maximum).toDouble();
+
+        return SizedBox(
+          height: 36,
+          child: Row(
+            children: [
+              SizedBox(
+                width: 54,
+                child: TerminalText(
+                  label,
+                  size: 11,
+                  color: dim,
+                  weight: FontWeight.w900,
+                ),
+              ),
+              Expanded(
+                child: SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 2,
+                    activeTrackColor: accent,
+                    inactiveTrackColor: faint,
+                    thumbColor: accent,
+                    overlayColor: accent.withValues(alpha: 0.12),
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 6,
+                    ),
+                    overlayShape: const RoundSliderOverlayShape(
+                      overlayRadius: 13,
+                    ),
+                  ),
+                  child: Slider(
+                    value: sliderValue,
+                    min: minimum.toDouble(),
+                    max: maximum.toDouble(),
+                    divisions: math.max(1, maximum - minimum),
+                    onChanged: (value) {
+                      controllers[index].text = value.round().toString();
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              SizedBox(
+                width: 42,
+                height: 28,
+                child: TextField(
+                  controller: controllers[index],
+                  keyboardType: TextInputType.number,
+                  textInputAction: index == controllers.length - 1
+                      ? TextInputAction.done
+                      : TextInputAction.next,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  maxLength: 4,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: 'monospace',
+                  ),
+                  cursorColor: accent,
+                  decoration: InputDecoration(
+                    counterText: '',
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 3,
+                      vertical: 5,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: faint),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: accent, width: 1.4),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  int _value(TextEditingController controller) {
+    return int.tryParse(controller.text) ?? 0;
   }
 }
 

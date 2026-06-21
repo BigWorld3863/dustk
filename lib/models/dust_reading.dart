@@ -22,4 +22,18 @@ class DustReading {
   final String stationName;
   final String locationLabel;
   final String updatedAt;
+
+  DustReading copyWith({AirGrade? grade}) {
+    return DustReading(
+      stationCode: stationCode,
+      pm10: pm10,
+      pm25: pm25,
+      pm10Valid: pm10Valid,
+      pm25Valid: pm25Valid,
+      grade: grade ?? this.grade,
+      stationName: stationName,
+      locationLabel: locationLabel,
+      updatedAt: updatedAt,
+    );
+  }
 }

@@ -5,8 +5,10 @@ import 'package:firebase_core/firebase_core.dart';
 
 import '../data/air_quality_cache_store.dart';
 import '../data/air_quality_repository.dart';
+import '../data/air_quality_standard_store.dart';
 import '../data/network_status.dart';
 import '../models/air_grade.dart';
+import '../models/air_quality_standard.dart';
 import '../models/dust_reading.dart';
 import '../theme/terminal_theme.dart';
 import '../widgets/crt_widgets.dart';
@@ -30,6 +32,8 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
   bool _booting = false;
   bool _readyToTransition = false;
   DustReading? _initialReading;
+  AirQualityStandardSettings _initialStandardSettings =
+      const AirQualityStandardSettings();
 
   @override
   void initState() {
@@ -73,7 +77,10 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
     final minimumBoot = Future<void>.delayed(
       const Duration(milliseconds: 1500),
     );
-    final initialReading = await _loadInitialReading();
+    final readingFuture = _loadInitialReading();
+    final standardFuture = const AirQualityStandardStore().load();
+    final initialReading = await readingFuture;
+    final standardSettings = await standardFuture;
     await minimumBoot;
     if (!mounted) {
       return;
@@ -103,6 +110,7 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
 
     setState(() {
       _initialReading = initialReading;
+      _initialStandardSettings = standardSettings;
       _showSensorLog = true;
     });
     await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -153,6 +161,7 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
           ? DustDashboardScreen(
               key: const ValueKey('dashboard'),
               initialReading: _initialReading,
+              initialStandardSettings: _initialStandardSettings,
             )
           : _BootTerminalFrame(
               key: const ValueKey('boot'),

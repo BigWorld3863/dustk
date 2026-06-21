@@ -7,17 +7,24 @@ import 'package:flutter/services.dart';
 
 import '../data/air_quality_cache_store.dart';
 import '../data/air_quality_repository.dart';
+import '../data/air_quality_standard_store.dart';
 import '../data/network_status.dart';
 import '../models/air_grade.dart';
+import '../models/air_quality_standard.dart';
 import '../models/dust_reading.dart';
 import '../theme/terminal_theme.dart';
 import '../widgets/crt_widgets.dart';
 import '../widgets/dashboard_sections.dart';
 
 class DustDashboardScreen extends StatefulWidget {
-  const DustDashboardScreen({super.key, this.initialReading});
+  const DustDashboardScreen({
+    super.key,
+    this.initialReading,
+    this.initialStandardSettings = const AirQualityStandardSettings(),
+  });
 
   final DustReading? initialReading;
+  final AirQualityStandardSettings initialStandardSettings;
 
   @override
   State<DustDashboardScreen> createState() => _DustDashboardScreenState();
@@ -94,6 +101,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
   int _refreshBlinkSeed = 0;
   int _debugReadingIndex = 0;
   bool _backgroundCorrectionStarted = false;
+  late AirQualityStandardSettings _standardSettings;
 
   AirQualityRepository get _airQualityRepository {
     return _repository ??= AirQualityRepository();
@@ -103,6 +111,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
   void initState() {
     super.initState();
     _liveReading = widget.initialReading;
+    _standardSettings = widget.initialStandardSettings;
     _locating = widget.initialReading == null;
     _verifyingLocation = Firebase.apps.isNotEmpty;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -258,6 +267,58 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
     });
   }
 
+  void _setStandardMode(AirQualityStandardMode mode) {
+    if (_standardSettings.mode == mode) {
+      return;
+    }
+
+    final nextSettings = AirQualityStandardSettings(
+      mode: mode,
+      customThresholds: _standardSettings.customThresholds,
+    );
+    setState(() {
+      _standardSettings = nextSettings;
+      _refreshBlinkSeed++;
+    });
+    unawaited(_saveStandardSettings(nextSettings));
+  }
+
+  void _applyCustomThresholds(AirQualityThresholds thresholds) {
+    final nextSettings = AirQualityStandardSettings(
+      mode: AirQualityStandardMode.custom,
+      customThresholds: thresholds,
+    );
+    setState(() {
+      _standardSettings = nextSettings;
+      _refreshBlinkSeed++;
+    });
+    unawaited(_saveStandardSettings(nextSettings));
+  }
+
+  DustReading _applyStandard(DustReading reading) {
+    if (_debugMode || reading.stationCode.isEmpty) {
+      return reading;
+    }
+
+    final grade = _standardSettings.activeThresholds.gradeFor(
+      pm10: reading.pm10,
+      pm25: reading.pm25,
+      pm10Valid: reading.pm10Valid,
+      pm25Valid: reading.pm25Valid,
+    );
+    return grade == reading.grade ? reading : reading.copyWith(grade: grade);
+  }
+
+  Future<void> _saveStandardSettings(
+    AirQualityStandardSettings settings,
+  ) async {
+    try {
+      await const AirQualityStandardStore().save(settings);
+    } catch (_) {
+      // The active in-memory standard remains usable for this session.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final stationCode = _liveReading?.stationCode;
@@ -280,9 +341,10 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
           }
         }
         final liveReading = _liveReading ?? snapshotReading;
-        final reading = _debugMode
+        final rawReading = _debugMode
             ? _debugReadings[_debugReadingIndex]
             : liveReading;
+        final reading = _applyStandard(rawReading);
         final locating =
             !_debugMode &&
             _locating &&
@@ -316,6 +378,9 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
           onCycleGrade: _cycleGrade,
           onToggleDebugMode: _toggleDebugMode,
           onSelectGrade: _selectGrade,
+          standardSettings: _standardSettings,
+          onStandardModeChanged: _setStandardMode,
+          onCustomThresholdsApplied: _applyCustomThresholds,
         ),
       ),
     );
@@ -604,6 +669,9 @@ class _DashboardFrame extends StatefulWidget {
     required this.onCycleGrade,
     required this.onToggleDebugMode,
     required this.onSelectGrade,
+    required this.standardSettings,
+    required this.onStandardModeChanged,
+    required this.onCustomThresholdsApplied,
   });
 
   final DustReading reading;
@@ -615,6 +683,9 @@ class _DashboardFrame extends StatefulWidget {
   final VoidCallback onCycleGrade;
   final VoidCallback onToggleDebugMode;
   final ValueChanged<AirGrade> onSelectGrade;
+  final AirQualityStandardSettings standardSettings;
+  final ValueChanged<AirQualityStandardMode> onStandardModeChanged;
+  final ValueChanged<AirQualityThresholds> onCustomThresholdsApplied;
 
   @override
   State<_DashboardFrame> createState() => _DashboardFrameState();
@@ -698,6 +769,14 @@ class _DashboardFrameState extends State<_DashboardFrame> {
                                     onModeToggle: widget.onToggleDebugMode,
                                   ),
                                 ],
+                                const SizedBox(height: 12),
+                                DashboardSettingsPanel(
+                                  settings: widget.standardSettings,
+                                  onModeChanged:
+                                      widget.onStandardModeChanged,
+                                  onCustomApplied:
+                                      widget.onCustomThresholdsApplied,
+                                ),
                               ],
                             ),
                           ),
