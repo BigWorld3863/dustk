@@ -245,7 +245,7 @@ class _BootTerminalFrame extends StatelessWidget {
                       const Spacer(),
                       if (bootFailed) ...[
                         const TerminalText(
-                          '네트워크 연결 상태 확인 후 재시도하세요.',
+                          '네트워크 연결 및 위치 설정 확인 후 재시도하세요.',
                           size: 13,
                           color: terminalDim,
                           weight: FontWeight.w800,
