@@ -1080,6 +1080,7 @@ class _ThresholdSliderRow extends StatelessWidget {
                     inactiveTrackColor: faint,
                     thumbColor: accent,
                     overlayColor: accent.withValues(alpha: 0.12),
+                    tickMarkShape: SliderTickMarkShape.noTickMark,
                     thumbShape: const RoundSliderThumbShape(
                       enabledThumbRadius: 6,
                     ),
