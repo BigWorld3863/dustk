@@ -57,16 +57,12 @@ class TerminalHeader extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           TerminalText(
-            '> read /proc/dustk/current_state',
+            '> location=${reading.stationName}',
             size: 12,
             color: dim,
           ),
           const SizedBox(height: 4),
-          TerminalText(
-            '> mount ${reading.stationName}  update=${reading.updatedAt}',
-            size: 12,
-            color: dim,
-          ),
+          TerminalText('> update=${reading.updatedAt}', size: 12, color: dim),
         ],
       ),
     );
@@ -683,8 +679,7 @@ class DashboardSettingsPanel extends StatefulWidget {
   final ValueChanged<AirQualityThresholds> onCustomApplied;
 
   @override
-  State<DashboardSettingsPanel> createState() =>
-      _DashboardSettingsPanelState();
+  State<DashboardSettingsPanel> createState() => _DashboardSettingsPanelState();
 }
 
 class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
@@ -737,8 +732,7 @@ class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
     final dim = dimForTerminalColor(accent);
-    final customEnabled =
-        widget.settings.mode == AirQualityStandardMode.custom;
+    final customEnabled = widget.settings.mode == AirQualityStandardMode.custom;
 
     return TerminalPanel(
       padding: const EdgeInsets.all(10),
@@ -795,9 +789,7 @@ class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
                           final enablingCustom = !customEnabled;
                           if (!enablingCustom) {
                             setState(() {
-                              _setControllers(
-                                widget.settings.customThresholds,
-                              );
+                              _setControllers(widget.settings.customThresholds);
                               _hasValidationError = false;
                             });
                           }
@@ -1042,7 +1034,9 @@ class _ThresholdSliderRow extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge(controllers),
       builder: (context, _) {
-        final values = [for (final controller in controllers) _value(controller)];
+        final values = [
+          for (final controller in controllers) _value(controller),
+        ];
         final minimum = switch (index) {
           0 => 0,
           1 => values[0] + 1,

@@ -36,9 +36,9 @@ enum AirGrade {
 
   String get recommendation => switch (this) {
     AirGrade.clear => 'ALL_GOOD\n마스크_OFF',
-    AirGrade.normal => 'NOT_BAD  민감군_주의\n마스크_OFF',
-    AirGrade.bad => '공기청정기_가동  외출_주의\n마스크_ON',
-    AirGrade.critical => '공기청정기_출력_최대  외출_비권장\n마스크_ON',
+    AirGrade.normal => 'NOT_BAD\n마스크_OFF',
+    AirGrade.bad => '외출_주의\n마스크_ON',
+    AirGrade.critical => '외출_비권장\n마스크_ON',
     AirGrade.sensorError => '???',
   };
 
