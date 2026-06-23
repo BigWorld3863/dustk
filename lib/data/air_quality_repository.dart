@@ -97,6 +97,7 @@ class AirQualityRepository {
       stationName: _stringValue(data['stationName']) ?? 'UNKNOWN STATION',
       locationLabel: _stringValue(data['sidoName']) ?? 'UNKNOWN AREA',
       updatedAt: _currentTimeText(),
+      dataTime: _stringValue(data['dataTime']),
     );
   }
 

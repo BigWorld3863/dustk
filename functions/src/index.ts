@@ -104,7 +104,7 @@ type MeasurementStatus =
 export const refreshAirQualityHourly = onSchedule(
   {
     region: FUNCTIONS_REGION,
-    schedule: "20 * * * *",
+    schedule: "16 * * * *",
     timeZone: "Asia/Seoul",
     secrets: [airKoreaServiceKey],
   },

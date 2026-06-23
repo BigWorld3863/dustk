@@ -11,6 +11,7 @@ class DustReading {
     required this.stationName,
     required this.locationLabel,
     required this.updatedAt,
+    this.dataTime,
   });
 
   final String stationCode;
@@ -22,6 +23,7 @@ class DustReading {
   final String stationName;
   final String locationLabel;
   final String updatedAt;
+  final String? dataTime;
 
   DustReading copyWith({AirGrade? grade}) {
     return DustReading(
@@ -34,6 +36,7 @@ class DustReading {
       stationName: stationName,
       locationLabel: locationLabel,
       updatedAt: updatedAt,
+      dataTime: dataTime,
     );
   }
 }

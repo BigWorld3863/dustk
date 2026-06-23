@@ -13,7 +13,16 @@ class CachedDustReading {
   final DateTime cachedAt;
 
   bool isFreshAt(DateTime now) {
-    return !cachedAt.isBefore(AirQualityCacheStore.currentRefreshSlot(now));
+    final measuredAt = AirQualityCacheStore.parseAirKoreaDataTime(
+      reading.dataTime,
+    );
+    if (measuredAt == null) {
+      return false;
+    }
+
+    return !measuredAt.isBefore(
+      AirQualityCacheStore.currentMeasurementSlot(now),
+    );
   }
 }
 
@@ -29,23 +38,50 @@ class AirQualityCacheStore {
 
   static const _lastReadingKey = 'dustk.lastReading';
   static const _stationsKey = 'dustk.stationsCache';
-  static const refreshMinute = 20;
+  static const refreshMinute = 16;
   static const stationRefreshHour = 3;
 
-  static DateTime currentRefreshSlot(DateTime now) {
-    final thisHourSlot = DateTime(
+  static DateTime currentMeasurementSlot(DateTime now) {
+    final thisHourMeasurement = DateTime(
       now.year,
       now.month,
       now.day,
       now.hour,
-      refreshMinute,
     );
 
-    if (now.isBefore(thisHourSlot)) {
-      return thisHourSlot.subtract(const Duration(hours: 1));
+    if (now.minute < refreshMinute) {
+      return thisHourMeasurement.subtract(const Duration(hours: 1));
     }
 
-    return thisHourSlot;
+    return thisHourMeasurement;
+  }
+
+  static DateTime? parseAirKoreaDataTime(String? value) {
+    if (value == null) {
+      return null;
+    }
+
+    final match = RegExp(
+      r'^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})$',
+    ).firstMatch(value.trim());
+    if (match == null) {
+      return null;
+    }
+
+    final year = int.tryParse(match.group(1)!);
+    final month = int.tryParse(match.group(2)!);
+    final day = int.tryParse(match.group(3)!);
+    final hour = int.tryParse(match.group(4)!);
+    final minute = int.tryParse(match.group(5)!);
+    if (year == null ||
+        month == null ||
+        day == null ||
+        hour == null ||
+        minute == null) {
+      return null;
+    }
+
+    return DateTime(year, month, day, hour, minute);
   }
 
   static DateTime currentStationRefreshSlot(DateTime now) {
@@ -137,10 +173,7 @@ class AirQualityCacheStore {
       'cachedAt': storedAt.toIso8601String(),
       'stations': [
         for (final station in stations)
-          {
-            ..._stationToJson(station),
-            'cachedAt': storedAt.toIso8601String(),
-          },
+          {..._stationToJson(station), 'cachedAt': storedAt.toIso8601String()},
       ],
     };
 
@@ -163,6 +196,7 @@ class AirQualityCacheStore {
       'pm25Valid': reading.pm25Valid,
       'grade': reading.grade.name,
       'updatedAt': reading.updatedAt,
+      'dataTime': reading.dataTime,
     };
   }
 
@@ -177,6 +211,7 @@ class AirQualityCacheStore {
       pm25Valid: _boolValue(json['pm25Valid'], fallback: true),
       grade: _airGradeValue(json['grade']),
       updatedAt: _stringValue(json['updatedAt']) ?? 'CACHE',
+      dataTime: _stringValue(json['dataTime']),
     );
   }
 

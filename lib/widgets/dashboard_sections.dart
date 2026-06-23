@@ -58,11 +58,15 @@ class TerminalHeader extends StatelessWidget {
           const SizedBox(height: 8),
           TerminalText(
             '> location=${reading.stationName}',
-            size: 12,
+            size: 13,
             color: dim,
           ),
           const SizedBox(height: 4),
-          TerminalText('> update=${reading.updatedAt}', size: 12, color: dim),
+          TerminalText(
+            '> update=${reading.dataTime ?? reading.updatedAt}',
+            size: 13,
+            color: dim,
+          ),
         ],
       ),
     );
