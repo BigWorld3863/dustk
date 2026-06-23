@@ -25,6 +25,15 @@ class DustReading {
   final String updatedAt;
   final String? dataTime;
 
+  String get displayUpdatedAt {
+    final rawDataTime = dataTime?.trim();
+    if (rawDataTime == null || rawDataTime.isEmpty) {
+      return updatedAt;
+    }
+
+    return _normalizeMidnightDataTime(rawDataTime);
+  }
+
   DustReading copyWith({AirGrade? grade}) {
     return DustReading(
       stationCode: stationCode,
@@ -38,5 +47,18 @@ class DustReading {
       updatedAt: updatedAt,
       dataTime: dataTime,
     );
+  }
+
+  static String _normalizeMidnightDataTime(String value) {
+    if (value.length != 16 || !value.endsWith(' 24:00')) {
+      return value;
+    }
+
+    final date = DateTime.tryParse(value.substring(0, 10));
+    if (date == null) {
+      return value;
+    }
+
+    return '${date.add(const Duration(days: 1)).toIso8601String().substring(0, 10)} 00:00';
   }
 }
