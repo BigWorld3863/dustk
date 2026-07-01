@@ -377,7 +377,10 @@ function buildAirQualityWrites(input: {
     const existing = input.existingDocs.get(stationCode) ?? null;
     const shouldConfirm = shouldConfirmPmStatus(data);
 
-    if (shouldWriteAirQuality(existing, data, shouldConfirm)) {
+    if (shouldWriteAirQuality(existing, data, {
+      confirmStatus: shouldConfirm,
+      expectedDataTime: input.expectedDataTime,
+    })) {
       writes.push({
         ref: db.collection(AIR_QUALITY_COLLECTION).doc(stationCode),
         data: withWriteTimestamps(data, shouldConfirm),
@@ -400,7 +403,10 @@ function buildAirQualityWrites(input: {
       status: "missing",
       flag: "DATA_MISSING",
     });
-    if (shouldWriteAirQuality(existing, data, true)) {
+    if (shouldWriteAirQuality(existing, data, {
+      confirmStatus: true,
+      expectedDataTime: input.expectedDataTime,
+    })) {
       writes.push({
         ref: db.collection(AIR_QUALITY_COLLECTION).doc(stationCode),
         data: withWriteTimestamps(data, true),
@@ -428,6 +434,7 @@ function uniqueItemsByStationCode(items: RealtimeAirItem[]) {
 
 function buildExistingStatusWrites(input: {
   existingDocs: Map<string, FirebaseFirestore.DocumentData>;
+  expectedDataTime: string;
   status: MeasurementStatus;
   flag: string;
 }): AirQualityWrite[] {
@@ -441,7 +448,10 @@ function buildExistingStatusWrites(input: {
       flag: input.flag,
     });
 
-    if (shouldWriteAirQuality(existing, data, true)) {
+    if (shouldWriteAirQuality(existing, data, {
+      confirmStatus: true,
+      expectedDataTime: input.expectedDataTime,
+    })) {
       writes.push({
         ref: db.collection(AIR_QUALITY_COLLECTION).doc(stationCode),
         data: withWriteTimestamps(data, true),
@@ -470,6 +480,7 @@ function buildOutdatedStatusWrites(input: {
 
   return buildExistingStatusWrites({
     existingDocs: outdatedDocs,
+    expectedDataTime: input.expectedDataTime,
     status: input.status,
     flag: input.flag,
   });
@@ -490,7 +501,7 @@ function airQualityDocument(input: {
 }): FirebaseFirestore.DocumentData {
   const item = input.item;
   const dataTime = cleanText(item.dataTime);
-  const stale = (input.finalAttempt || hasExplicitPmFlag(item)) &&
+  const stale = input.finalAttempt &&
     !isFreshDataTime(dataTime, input.expectedDataTime);
   const missingDataTime = !dataTime;
   const stationCode = cleanText(item.stationCode) as string;
@@ -602,12 +613,12 @@ function statusOnlyPollutant(
 function shouldWriteAirQuality(
   existing: FirebaseFirestore.DocumentData | null,
   next: FirebaseFirestore.DocumentData,
-  forceStatusConfirmation = false
+  options: {
+    confirmStatus?: boolean;
+    expectedDataTime?: string;
+  } = {}
 ): boolean {
   if (!existing) {
-    return true;
-  }
-  if (forceStatusConfirmation) {
     return true;
   }
 
@@ -620,13 +631,27 @@ function shouldWriteAirQuality(
     "pollutants",
   ];
 
-  return keys.some((key) => {
+  const payloadChanged = keys.some((key) => {
     if (!Object.prototype.hasOwnProperty.call(next, key)) {
       return false;
     }
 
     return !isPartialDeepEqual(existing[key], next[key]);
   });
+
+  if (payloadChanged) {
+    return true;
+  }
+
+  if (!options.confirmStatus) {
+    return false;
+  }
+
+  if (!options.expectedDataTime) {
+    return true;
+  }
+
+  return !isConfirmedForExpectedSlot(existing, options.expectedDataTime);
 }
 
 function shouldConfirmPmStatus(data: FirebaseFirestore.DocumentData): boolean {
@@ -646,6 +671,49 @@ function withWriteTimestamps(
     updatedAt: FieldValue.serverTimestamp(),
     confirmedAt: confirmed ? FieldValue.serverTimestamp() : null,
   };
+}
+
+function isConfirmedForExpectedSlot(
+  existing: FirebaseFirestore.DocumentData,
+  expectedDataTime: string
+): boolean {
+  const confirmedAt = timestampMillis(existing.confirmedAt);
+  const expected = parseAirKoreaDataTime(expectedDataTime);
+
+  if (confirmedAt === null || expected === null) {
+    return false;
+  }
+
+  const expectedRefreshSlot =
+    expected + AIR_QUALITY_REFRESH_MINUTE * 60 * 1000;
+  return confirmedAt >= expectedRefreshSlot;
+}
+
+function timestampMillis(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+
+  if (value instanceof Date) {
+    return value.getTime();
+  }
+
+  if (typeof value === "string") {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  if (value !== null && typeof value === "object" && "toMillis" in value) {
+    const toMillis = (value as {toMillis?: unknown}).toMillis;
+    if (typeof toMillis === "function") {
+      const parsed = toMillis.call(value);
+      return typeof parsed === "number" && Number.isFinite(parsed) ?
+        parsed :
+        null;
+    }
+  }
+
+  return null;
 }
 
 async function isAirQualitySlotCompleted(expectedDataTime: string) {
