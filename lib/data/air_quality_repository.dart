@@ -81,8 +81,10 @@ class AirQualityRepository {
     final pm25 = _map(pollutants['pm25']);
     final pm10Value = _intValue(pm10['value']);
     final pm25Value = _intValue(pm25['value']);
-    final pm10Valid = _isOkStatus(pm10['status']);
-    final pm25Valid = _isOkStatus(pm25['status']);
+    final pm10Status = _statusValue(pm10['status']);
+    final pm25Status = _statusValue(pm25['status']);
+    final pm10Valid = pm10Status == 'ok';
+    final pm25Valid = pm25Status == 'ok';
     final grade = pm10Valid && pm25Valid
         ? _gradeFromPollutants(pm10, pm25, pm10Value, pm25Value)
         : AirGrade.sensorError;
@@ -93,17 +95,20 @@ class AirQualityRepository {
       pm25: pm25Value,
       pm10Valid: pm10Valid,
       pm25Valid: pm25Valid,
+      pm10Status: pm10Status,
+      pm25Status: pm25Status,
       grade: grade,
       stationName: _stringValue(data['stationName']) ?? 'UNKNOWN STATION',
       locationLabel: _stringValue(data['sidoName']) ?? 'UNKNOWN AREA',
       updatedAt: _currentTimeText(),
       dataTime: _stringValue(data['dataTime']),
+      backendConfirmedAt: _dateTimeValue(data['confirmedAt']),
     );
   }
 
-  bool _isOkStatus(Object? value) {
+  String _statusValue(Object? value) {
     final status = _stringValue(value);
-    return status == null || status.toLowerCase() == 'ok';
+    return status?.toLowerCase() ?? 'ok';
   }
 
   AirGrade _gradeFromPollutants(
@@ -164,6 +169,20 @@ class AirQualityRepository {
   String? _stringValue(Object? value) {
     if (value is String && value.trim().isNotEmpty) {
       return value.trim();
+    }
+
+    return null;
+  }
+
+  DateTime? _dateTimeValue(Object? value) {
+    if (value is Timestamp) {
+      return value.toDate();
+    }
+    if (value is DateTime) {
+      return value;
+    }
+    if (value is String) {
+      return DateTime.tryParse(value);
     }
 
     return null;

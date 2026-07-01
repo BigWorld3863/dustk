@@ -1388,7 +1388,7 @@
     {
         "stationCode":  "238142",
         "stationName":  "웅남동",
-        "latitude":  35.217333,
+        "latitude":  35.217332999999996,
         "longitude":  128.656617
     },
     {
@@ -1977,7 +1977,7 @@
         "stationCode":  "336462",
         "stationName":  "안마도",
         "latitude":  35.336307,
-        "longitude":  126.01845899999999
+        "longitude":  126.018459
     },
     {
         "stationCode":  "336471",
@@ -2098,6 +2098,12 @@
         "stationName":  "광양 율촌",
         "latitude":  34.8943055556,
         "longitude":  127.61225
+    },
+    {
+        "stationCode":  "336906",
+        "stationName":  "완도항",
+        "latitude":  34.314055,
+        "longitude":  126.76568
     },
     {
         "stationCode":  "339111",
@@ -3302,7 +3308,7 @@
     {
         "stationCode":  "633133",
         "stationName":  "청풍면",
-        "latitude":  0,
+        "latitude":  37,
         "longitude":  128.1675
     },
     {

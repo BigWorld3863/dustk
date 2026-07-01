@@ -13,6 +13,17 @@ class CachedDustReading {
   final DateTime cachedAt;
 
   bool isFreshAt(DateTime now) {
+    if (!reading.pm10Valid || !reading.pm25Valid) {
+      final confirmedAt = reading.backendConfirmedAt;
+      if (confirmedAt == null) {
+        return false;
+      }
+
+      return !confirmedAt.isBefore(
+        AirQualityCacheStore.currentRefreshSlot(now),
+      );
+    }
+
     final measuredAt = AirQualityCacheStore.parseAirKoreaDataTime(
       reading.dataTime,
     );
@@ -54,6 +65,22 @@ class AirQualityCacheStore {
     }
 
     return thisHourMeasurement;
+  }
+
+  static DateTime currentRefreshSlot(DateTime now) {
+    final thisHourRefresh = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour,
+      refreshMinute,
+    );
+
+    if (now.isBefore(thisHourRefresh)) {
+      return thisHourRefresh.subtract(const Duration(hours: 1));
+    }
+
+    return thisHourRefresh;
   }
 
   static DateTime? parseAirKoreaDataTime(String? value) {
@@ -194,9 +221,12 @@ class AirQualityCacheStore {
       'pm25': reading.pm25,
       'pm10Valid': reading.pm10Valid,
       'pm25Valid': reading.pm25Valid,
+      'pm10Status': reading.pm10Status,
+      'pm25Status': reading.pm25Status,
       'grade': reading.grade.name,
       'updatedAt': reading.updatedAt,
       'dataTime': reading.dataTime,
+      'backendConfirmedAt': reading.backendConfirmedAt?.toIso8601String(),
     };
   }
 
@@ -209,9 +239,12 @@ class AirQualityCacheStore {
       pm25: _intValue(json['pm25']),
       pm10Valid: _boolValue(json['pm10Valid'], fallback: true),
       pm25Valid: _boolValue(json['pm25Valid'], fallback: true),
+      pm10Status: _stringValue(json['pm10Status']) ?? 'ok',
+      pm25Status: _stringValue(json['pm25Status']) ?? 'ok',
       grade: _airGradeValue(json['grade']),
       updatedAt: _stringValue(json['updatedAt']) ?? 'CACHE',
       dataTime: _stringValue(json['dataTime']),
+      backendConfirmedAt: _dateTimeValue(json['backendConfirmedAt']),
     );
   }
 
@@ -318,6 +351,17 @@ class AirQualityCacheStore {
   String? _stringValue(Object? value) {
     if (value is String && value.trim().isNotEmpty) {
       return value.trim();
+    }
+
+    return null;
+  }
+
+  DateTime? _dateTimeValue(Object? value) {
+    if (value is DateTime) {
+      return value;
+    }
+    if (value is String) {
+      return DateTime.tryParse(value);
     }
 
     return null;

@@ -17,7 +17,11 @@ const dustkAdminToken = defineSecret("DUSTK_ADMIN_TOKEN");
 
 const AIR_QUALITY_COLLECTION = "airQualityLatest";
 const STATIONS_COLLECTION = "stations";
+const INGEST_STATUS_COLLECTION = "ingestStatus";
+const AIR_QUALITY_INGEST_DOC = "airQualityLatest";
 const FUNCTIONS_REGION = "asia-northeast3";
+const AIR_QUALITY_REFRESH_MINUTE = 16;
+const AIR_QUALITY_FRESH_RATIO_THRESHOLD = 0.8;
 
 const REALTIME_ENDPOINT =
   "https://apis.data.go.kr/B552584/ArpltnInforInqireSvc/" +
@@ -99,17 +103,29 @@ type MeasurementStatus =
   | "device_check"
   | "invalid"
   | "network_error"
+  | "stale"
+  | "missing"
   | "unknown";
+
+interface AirQualityWrite {
+  ref: FirebaseFirestore.DocumentReference;
+  data: FirebaseFirestore.DocumentData;
+}
+
+interface AirQualityRefreshOptions {
+  scheduled: boolean;
+  now?: Date;
+}
 
 export const refreshAirQualityHourly = onSchedule(
   {
     region: FUNCTIONS_REGION,
-    schedule: "16 * * * *",
+    schedule: "16,18,20 * * * *",
     timeZone: "Asia/Seoul",
     secrets: [airKoreaServiceKey],
   },
   async () => {
-    const result = await refreshAirQuality();
+    const result = await refreshAirQuality({scheduled: true});
     logger.info("Air quality refresh completed.", result);
   }
 );
@@ -135,7 +151,7 @@ export const refreshAirQualityNow = onRequest(
       return;
     }
 
-    const result = await refreshAirQuality();
+    const result = await refreshAirQuality({scheduled: false});
     response.json(result);
   }
 );
@@ -153,87 +169,126 @@ export const refreshStationsNow = onRequest(
   }
 );
 
-async function refreshAirQuality() {
-  const payload = await fetchAirKorea<RealtimeAirItem>(REALTIME_ENDPOINT, {
-    sidoName: "전국",
-    pageNo: "1",
-    numOfRows: "1000",
-    returnType: "json",
-    ver: "1.4",
-  });
+async function refreshAirQuality(options: AirQualityRefreshOptions) {
+  const now = options.now ?? new Date();
+  const expectedDataTime = expectedAirQualityDataTime(now);
+  const finalAttempt = !options.scheduled || isFinalScheduledAttempt(now);
 
-  const items = payload.response?.body?.items ?? [];
-  const validItems = items.filter((item) => cleanText(item.stationCode));
+  if (options.scheduled && await isAirQualitySlotCompleted(expectedDataTime)) {
+    return {
+      collection: AIR_QUALITY_COLLECTION,
+      expectedDataTime,
+      skipped: true,
+      reason: "slot_already_completed",
+    };
+  }
 
-  await commitInBatches(
-    validItems.map((item) => {
-      const stationCode = cleanText(item.stationCode) as string;
-      const ref = db.collection(AIR_QUALITY_COLLECTION).doc(stationCode);
+  const existingDocs = await readExistingAirQualityDocs();
+
+  try {
+    const payload = await fetchAirKorea<RealtimeAirItem>(REALTIME_ENDPOINT, {
+      sidoName: "전국",
+      pageNo: "1",
+      numOfRows: "1000",
+      returnType: "json",
+      ver: "1.4",
+    });
+
+    const items = payload.response?.body?.items ?? [];
+    const validItems = items.filter((item) => cleanText(item.stationCode));
+    if (validItems.length === 0) {
+      throw new Error("AirKorea returned no valid station items.");
+    }
+
+    const totalCount = payload.response?.body?.totalCount ?? null;
+    const targetCount = Math.max(
+      existingDocs.size,
+      validItems.length,
+      totalCount ?? 0
+    );
+    const freshLikeCount = validItems.filter((item) =>
+      isFreshOrExplicitError(item, expectedDataTime)
+    ).length;
+    const freshRatio = targetCount === 0 ? 0 : freshLikeCount / targetCount;
+    const completed = freshRatio >= AIR_QUALITY_FRESH_RATIO_THRESHOLD;
+    const shouldFinalize = finalAttempt || completed;
+
+    const writes = buildAirQualityWrites({
+      items: validItems,
+      existingDocs,
+      expectedDataTime,
+      finalAttempt: shouldFinalize,
+    });
+    await commitInBatches(writes);
+
+    const ingestStatus = completed ?
+      "completed" :
+      options.scheduled && finalAttempt ?
+        "partial_finalized" :
+        "retry_pending";
+
+    await writeAirQualityIngestStatus({
+      expectedDataTime,
+      status: ingestStatus,
+      freshRatio,
+      totalCount,
+      validItemCount: validItems.length,
+      writtenCount: writes.length,
+      finalAttempt: shouldFinalize,
+    });
+
+    return {
+      collection: AIR_QUALITY_COLLECTION,
+      expectedDataTime,
+      totalCount,
+      validItemCount: validItems.length,
+      freshLikeCount,
+      freshRatio,
+      completed,
+      finalized: shouldFinalize,
+      writtenCount: writes.length,
+    };
+  } catch (error) {
+    if (options.scheduled && finalAttempt) {
+      const writes = buildOutdatedStatusWrites({
+        existingDocs,
+        expectedDataTime,
+        status: "stale",
+        flag: "DATA_STALE",
+      });
+      await commitInBatches(writes);
+      await writeAirQualityIngestStatus({
+        expectedDataTime,
+        status: "failed_stale_marked",
+        freshRatio: 0,
+        totalCount: null,
+        validItemCount: 0,
+        writtenCount: writes.length,
+        finalAttempt: true,
+        errorMessage: error instanceof Error ? error.message : String(error),
+      });
 
       return {
-        ref,
-        data: {
-          stationCode,
-          stationName: cleanText(item.stationName),
-          sidoName: cleanText(item.sidoName),
-          mangName: cleanText(item.mangName),
-          dataTime: cleanText(item.dataTime),
-          khai: {
-            value: parseNumber(item.khaiValue),
-            grade: parseGrade(item.khaiGrade),
-          },
-          pollutants: {
-            pm10: pollutant({
-              value: item.pm10Value,
-              value24: item.pm10Value24,
-              grade: item.pm10Grade,
-              grade1h: item.pm10Grade1h,
-              flag: item.pm10Flag,
-            }),
-            pm25: pollutant({
-              value: item.pm25Value,
-              value24: item.pm25Value24,
-              grade: item.pm25Grade,
-              grade1h: item.pm25Grade1h,
-              flag: item.pm25Flag,
-            }),
-            so2: pollutant({
-              value: item.so2Value,
-              grade: item.so2Grade,
-              flag: item.so2Flag,
-            }),
-            co: pollutant({
-              value: item.coValue,
-              grade: item.coGrade,
-              flag: item.coFlag,
-            }),
-            o3: pollutant({
-              value: item.o3Value,
-              grade: item.o3Grade,
-              flag: item.o3Flag,
-            }),
-            no2: pollutant({
-              value: item.no2Value,
-              grade: item.no2Grade,
-              flag: item.no2Flag,
-            }),
-          },
-          source: {
-            provider: "AirKorea",
-            endpoint: "getCtprvnRltmMesureDnsty",
-            version: "1.4",
-          },
-          updatedAt: FieldValue.serverTimestamp(),
-        },
+        collection: AIR_QUALITY_COLLECTION,
+        expectedDataTime,
+        failed: true,
+        finalAttempt: true,
+        staleWrittenCount: writes.length,
       };
-    })
-  );
+    }
 
-  return {
-    collection: AIR_QUALITY_COLLECTION,
-    totalCount: payload.response?.body?.totalCount ?? null,
-    writtenCount: validItems.length,
-  };
+    await writeAirQualityIngestStatus({
+      expectedDataTime,
+      status: "retry_pending",
+      freshRatio: 0,
+      totalCount: null,
+      validItemCount: 0,
+      writtenCount: 0,
+      finalAttempt: false,
+      errorMessage: error instanceof Error ? error.message : String(error),
+    });
+    throw error;
+  }
 }
 
 async function refreshStations() {
@@ -283,6 +338,358 @@ async function refreshStations() {
     totalCount: payload.response?.body?.totalCount ?? null,
     writtenCount: validItems.length,
   };
+}
+
+async function readExistingAirQualityDocs() {
+  const snapshot = await db.collection(AIR_QUALITY_COLLECTION).get();
+  const docs = new Map<string, FirebaseFirestore.DocumentData>();
+
+  for (const doc of snapshot.docs) {
+    docs.set(doc.id, doc.data());
+  }
+
+  return docs;
+}
+
+function buildAirQualityWrites(input: {
+  items: RealtimeAirItem[];
+  existingDocs: Map<string, FirebaseFirestore.DocumentData>;
+  expectedDataTime: string;
+  finalAttempt: boolean;
+}): AirQualityWrite[] {
+  const itemsByStationCode = uniqueItemsByStationCode(input.items);
+  const seenStationCodes = new Set(itemsByStationCode.keys());
+  const writes: AirQualityWrite[] = [];
+
+  for (const [stationCode, item] of itemsByStationCode) {
+    if (!input.finalAttempt && shouldDeferUntilFinalAttempt(
+      item,
+      input.expectedDataTime
+    )) {
+      continue;
+    }
+
+    const data = airQualityDocument({
+      item,
+      expectedDataTime: input.expectedDataTime,
+      finalAttempt: input.finalAttempt,
+    });
+    const existing = input.existingDocs.get(stationCode) ?? null;
+    const shouldConfirm = shouldConfirmPmStatus(data);
+
+    if (shouldWriteAirQuality(existing, data, shouldConfirm)) {
+      writes.push({
+        ref: db.collection(AIR_QUALITY_COLLECTION).doc(stationCode),
+        data: withWriteTimestamps(data, shouldConfirm),
+      });
+    }
+  }
+
+  if (!input.finalAttempt) {
+    return writes;
+  }
+
+  for (const [stationCode, existing] of input.existingDocs) {
+    if (seenStationCodes.has(stationCode)) {
+      continue;
+    }
+
+    const data = statusPatchFromExisting({
+      stationCode,
+      existing,
+      status: "missing",
+      flag: "DATA_MISSING",
+    });
+    if (shouldWriteAirQuality(existing, data, true)) {
+      writes.push({
+        ref: db.collection(AIR_QUALITY_COLLECTION).doc(stationCode),
+        data: withWriteTimestamps(data, true),
+      });
+    }
+  }
+
+  return writes;
+}
+
+function uniqueItemsByStationCode(items: RealtimeAirItem[]) {
+  const itemsByStationCode = new Map<string, RealtimeAirItem>();
+
+  for (const item of items) {
+    const stationCode = cleanText(item.stationCode);
+    if (!stationCode) {
+      continue;
+    }
+
+    itemsByStationCode.set(stationCode, item);
+  }
+
+  return itemsByStationCode;
+}
+
+function buildExistingStatusWrites(input: {
+  existingDocs: Map<string, FirebaseFirestore.DocumentData>;
+  status: MeasurementStatus;
+  flag: string;
+}): AirQualityWrite[] {
+  const writes: AirQualityWrite[] = [];
+
+  for (const [stationCode, existing] of input.existingDocs) {
+    const data = statusPatchFromExisting({
+      stationCode,
+      existing,
+      status: input.status,
+      flag: input.flag,
+    });
+
+    if (shouldWriteAirQuality(existing, data, true)) {
+      writes.push({
+        ref: db.collection(AIR_QUALITY_COLLECTION).doc(stationCode),
+        data: withWriteTimestamps(data, true),
+      });
+    }
+  }
+
+  return writes;
+}
+
+function buildOutdatedStatusWrites(input: {
+  existingDocs: Map<string, FirebaseFirestore.DocumentData>;
+  expectedDataTime: string;
+  status: MeasurementStatus;
+  flag: string;
+}): AirQualityWrite[] {
+  const outdatedDocs = new Map<string, FirebaseFirestore.DocumentData>();
+
+  for (const [stationCode, existing] of input.existingDocs) {
+    if (isFreshDataTime(cleanText(existing.dataTime), input.expectedDataTime)) {
+      continue;
+    }
+
+    outdatedDocs.set(stationCode, existing);
+  }
+
+  return buildExistingStatusWrites({
+    existingDocs: outdatedDocs,
+    status: input.status,
+    flag: input.flag,
+  });
+}
+
+function shouldDeferUntilFinalAttempt(
+  item: RealtimeAirItem,
+  expectedDataTime: string
+): boolean {
+  return !hasExplicitPmFlag(item) &&
+    !isFreshDataTime(cleanText(item.dataTime), expectedDataTime);
+}
+
+function airQualityDocument(input: {
+  item: RealtimeAirItem;
+  expectedDataTime: string;
+  finalAttempt: boolean;
+}): FirebaseFirestore.DocumentData {
+  const item = input.item;
+  const dataTime = cleanText(item.dataTime);
+  const stale = (input.finalAttempt || hasExplicitPmFlag(item)) &&
+    !isFreshDataTime(dataTime, input.expectedDataTime);
+  const missingDataTime = !dataTime;
+  const stationCode = cleanText(item.stationCode) as string;
+
+  return {
+    stationCode,
+    stationName: cleanText(item.stationName),
+    sidoName: cleanText(item.sidoName),
+    mangName: cleanText(item.mangName),
+    dataTime,
+    khai: {
+      value: parseNumber(item.khaiValue),
+      grade: parseGrade(item.khaiGrade),
+    },
+    pollutants: {
+      pm10: pollutant({
+        value: item.pm10Value,
+        value24: item.pm10Value24,
+        grade: item.pm10Grade,
+        grade1h: item.pm10Grade1h,
+        flag: item.pm10Flag,
+        stale,
+        missingDataTime,
+      }),
+      pm25: pollutant({
+        value: item.pm25Value,
+        value24: item.pm25Value24,
+        grade: item.pm25Grade,
+        grade1h: item.pm25Grade1h,
+        flag: item.pm25Flag,
+        stale,
+        missingDataTime,
+      }),
+      so2: pollutant({
+        value: item.so2Value,
+        grade: item.so2Grade,
+        flag: item.so2Flag,
+        stale,
+        missingDataTime,
+      }),
+      co: pollutant({
+        value: item.coValue,
+        grade: item.coGrade,
+        flag: item.coFlag,
+        stale,
+        missingDataTime,
+      }),
+      o3: pollutant({
+        value: item.o3Value,
+        grade: item.o3Grade,
+        flag: item.o3Flag,
+        stale,
+        missingDataTime,
+      }),
+      no2: pollutant({
+        value: item.no2Value,
+        grade: item.no2Grade,
+        flag: item.no2Flag,
+        stale,
+        missingDataTime,
+      }),
+    },
+    source: {
+      provider: "AirKorea",
+      endpoint: "getCtprvnRltmMesureDnsty",
+      version: "1.4",
+    },
+  };
+}
+
+function statusPatchFromExisting(input: {
+  stationCode: string;
+  existing: FirebaseFirestore.DocumentData;
+  status: MeasurementStatus;
+  flag: string;
+}): FirebaseFirestore.DocumentData {
+  return {
+    stationCode: input.stationCode,
+    stationName: cleanText(input.existing.stationName),
+    sidoName: cleanText(input.existing.sidoName),
+    mangName: cleanText(input.existing.mangName),
+    dataTime: cleanText(input.existing.dataTime),
+    pollutants: {
+      pm10: statusOnlyPollutant(input.status, input.flag),
+      pm25: statusOnlyPollutant(input.status, input.flag),
+    },
+    source: {
+      provider: "AirKorea",
+      endpoint: "getCtprvnRltmMesureDnsty",
+      version: "1.4",
+    },
+  };
+}
+
+function statusOnlyPollutant(
+  status: MeasurementStatus,
+  flag: string
+): PollutantReading {
+  return {
+    value: null,
+    value24: null,
+    grade: null,
+    grade1h: null,
+    flag,
+    status,
+  };
+}
+
+function shouldWriteAirQuality(
+  existing: FirebaseFirestore.DocumentData | null,
+  next: FirebaseFirestore.DocumentData,
+  forceStatusConfirmation = false
+): boolean {
+  if (!existing) {
+    return true;
+  }
+  if (forceStatusConfirmation) {
+    return true;
+  }
+
+  const keys = [
+    "stationName",
+    "sidoName",
+    "mangName",
+    "dataTime",
+    "khai",
+    "pollutants",
+  ];
+
+  return keys.some((key) => {
+    if (!Object.prototype.hasOwnProperty.call(next, key)) {
+      return false;
+    }
+
+    return !isPartialDeepEqual(existing[key], next[key]);
+  });
+}
+
+function shouldConfirmPmStatus(data: FirebaseFirestore.DocumentData): boolean {
+  const pollutants = asRecord(data.pollutants);
+  const pm10 = asRecord(pollutants.pm10);
+  const pm25 = asRecord(pollutants.pm25);
+
+  return statusOf(pm10) !== "ok" || statusOf(pm25) !== "ok";
+}
+
+function withWriteTimestamps(
+  data: FirebaseFirestore.DocumentData,
+  confirmed: boolean
+): FirebaseFirestore.DocumentData {
+  return {
+    ...data,
+    updatedAt: FieldValue.serverTimestamp(),
+    confirmedAt: confirmed ? FieldValue.serverTimestamp() : null,
+  };
+}
+
+async function isAirQualitySlotCompleted(expectedDataTime: string) {
+  const snapshot = await db
+    .collection(INGEST_STATUS_COLLECTION)
+    .doc(AIR_QUALITY_INGEST_DOC)
+    .get();
+  const data = snapshot.data();
+
+  return data?.status === "completed" &&
+    data?.completedDataTime === expectedDataTime;
+}
+
+async function writeAirQualityIngestStatus(input: {
+  expectedDataTime: string;
+  status: string;
+  freshRatio: number;
+  totalCount: number | null;
+  validItemCount: number;
+  writtenCount: number;
+  finalAttempt: boolean;
+  errorMessage?: string;
+}) {
+  const completedDataTime =
+    input.status === "completed" ? input.expectedDataTime : null;
+
+  await db
+    .collection(INGEST_STATUS_COLLECTION)
+    .doc(AIR_QUALITY_INGEST_DOC)
+    .set(
+      {
+        expectedDataTime: input.expectedDataTime,
+        completedDataTime,
+        status: input.status,
+        freshRatio: input.freshRatio,
+        totalCount: input.totalCount,
+        validItemCount: input.validItemCount,
+        writtenCount: input.writtenCount,
+        finalAttempt: input.finalAttempt,
+        errorMessage: input.errorMessage ?? null,
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      {merge: true}
+    );
 }
 
 async function fetchAirKorea<T>(
@@ -340,12 +747,20 @@ function pollutant(input: {
   grade?: MaybeString;
   grade1h?: MaybeString;
   flag?: MaybeString;
+  stale: boolean;
+  missingDataTime: boolean;
 }): PollutantReading {
   const flag = cleanText(input.flag);
-  const status = measurementStatus(flag);
+  const value = parseNumber(input.value);
+  const status = measurementStatus({
+    flag,
+    value,
+    stale: input.stale,
+    missingDataTime: input.missingDataTime,
+  });
 
   return {
-    value: status === "ok" ? parseNumber(input.value) : null,
+    value: status === "ok" ? value : null,
     value24: parseNumber(input.value24),
     grade: parseGrade(input.grade),
     grade1h: parseGrade(input.grade1h),
@@ -354,11 +769,13 @@ function pollutant(input: {
   };
 }
 
-function measurementStatus(flag: string | null): MeasurementStatus {
-  if (!flag) {
-    return "ok";
-  }
-
+function measurementStatus(input: {
+  flag: string | null;
+  value: number | null;
+  stale: boolean;
+  missingDataTime: boolean;
+}): MeasurementStatus {
+  const flag = input.flag;
   switch (flag) {
   case "점검및교정":
     return "maintenance";
@@ -368,9 +785,147 @@ function measurementStatus(flag: string | null): MeasurementStatus {
     return "invalid";
   case "통신장애":
     return "network_error";
+  case null:
+    break;
   default:
     return "unknown";
   }
+
+  if (input.missingDataTime) {
+    return "unknown";
+  }
+  if (input.stale) {
+    return "stale";
+  }
+  if (input.value === null) {
+    return "invalid";
+  }
+
+  return "ok";
+}
+
+function isFreshOrExplicitError(
+  item: RealtimeAirItem,
+  expectedDataTime: string
+): boolean {
+  return hasExplicitPmFlag(item) ||
+    isFreshDataTime(cleanText(item.dataTime), expectedDataTime);
+}
+
+function hasExplicitPmFlag(item: RealtimeAirItem): boolean {
+  return Boolean(cleanText(item.pm10Flag) || cleanText(item.pm25Flag));
+}
+
+function isFreshDataTime(
+  dataTime: string | null,
+  expectedDataTime: string
+): boolean {
+  const parsed = parseAirKoreaDataTime(dataTime);
+  const expected = parseAirKoreaDataTime(expectedDataTime);
+
+  return parsed !== null && expected !== null && parsed >= expected;
+}
+
+function parseAirKoreaDataTime(value: string | null): number | null {
+  if (!value) {
+    return null;
+  }
+
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
+  if (!match) {
+    return null;
+  }
+
+  const year = Number.parseInt(match[1], 10);
+  const month = Number.parseInt(match[2], 10);
+  const day = Number.parseInt(match[3], 10);
+  const hour = Number.parseInt(match[4], 10);
+  const minute = Number.parseInt(match[5], 10);
+
+  if (![year, month, day, hour, minute].every(Number.isFinite)) {
+    return null;
+  }
+
+  return Date.UTC(year, month - 1, day, hour - 9, minute, 0);
+}
+
+function expectedAirQualityDataTime(now: Date): string {
+  const parts = kstParts(now);
+  const measurement = new Date(
+    Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour - 9, 0, 0)
+  );
+
+  if (parts.minute < AIR_QUALITY_REFRESH_MINUTE) {
+    measurement.setUTCHours(measurement.getUTCHours() - 1);
+  }
+
+  return formatKstDataTime(measurement);
+}
+
+function isFinalScheduledAttempt(now: Date): boolean {
+  return kstParts(now).minute >= 20;
+}
+
+function kstParts(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+
+  const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+
+  return {
+    year: Number.parseInt(map.year, 10),
+    month: Number.parseInt(map.month, 10),
+    day: Number.parseInt(map.day, 10),
+    hour: Number.parseInt(map.hour, 10),
+    minute: Number.parseInt(map.minute, 10),
+  };
+}
+
+function formatKstDataTime(date: Date): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+
+  const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${map.year}-${map.month}-${map.day} ${map.hour}:${map.minute}`;
+}
+
+function isPartialDeepEqual(existing: unknown, next: unknown): boolean {
+  if (isPlainObject(next) && isPlainObject(existing)) {
+    return Object.entries(next).every(([key, value]) =>
+      isPartialDeepEqual(existing[key], value)
+    );
+  }
+
+  return JSON.stringify(existing ?? null) === JSON.stringify(next ?? null);
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return isPlainObject(value) ? value : {};
+}
+
+function statusOf(value: Record<string, unknown>): string {
+  const status = value.status;
+  return typeof status === "string" && status.trim() ?
+    status.trim().toLowerCase() :
+    "ok";
 }
 
 function parseMeasuredItems(value: MaybeString): string[] {

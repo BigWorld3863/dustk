@@ -145,7 +145,7 @@ class StatusKernel extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     TerminalText(
-                      'STATE_KR=${grade.stateLabel}',
+                      'STATE_KR=${reading.sensorStateLabel}',
                       size: 13,
                       color: accent,
                       weight: FontWeight.w800,

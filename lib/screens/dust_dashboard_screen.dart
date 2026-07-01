@@ -121,9 +121,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
 
   Future<void> _refreshLocation() async {
     _refreshingLive = true;
-    final minimumRefresh = Future<void>.delayed(
-      const Duration(seconds: 2),
-    );
+    final minimumRefresh = Future<void>.delayed(const Duration(seconds: 2));
     if (Firebase.apps.isNotEmpty) {
       try {
         if (!await const NetworkStatus().isConnected) {
@@ -392,6 +390,10 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
         first?.pm25 == second.pm25 &&
         first?.pm10Valid == second.pm10Valid &&
         first?.pm25Valid == second.pm25Valid &&
+        first?.pm10Status == second.pm10Status &&
+        first?.pm25Status == second.pm25Status &&
+        first?.dataTime == second.dataTime &&
+        first?.backendConfirmedAt == second.backendConfirmedAt &&
         first?.grade == second.grade;
   }
 
@@ -512,11 +514,7 @@ class _ExitDialogPanel extends StatelessWidget {
               const SizedBox(height: 10),
               const TerminalLine(),
               const SizedBox(height: 12),
-              TerminalText(
-                'DUSTK_KERNEL 종료 신호를 승인할까요?',
-                size: 13,
-                color: dim,
-              ),
+              TerminalText('DUSTK_KERNEL 종료 신호를 승인할까요?', size: 13, color: dim),
               const SizedBox(height: 14),
               Row(
                 children: [
@@ -613,15 +611,17 @@ class _RefreshBlinkOverlayState extends State<_RefreshBlinkOverlay>
     );
     _opacity = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween<double>(begin: 0, end: 0.13).chain(
-          CurveTween(curve: Curves.easeOut),
-        ),
+        tween: Tween<double>(
+          begin: 0,
+          end: 0.13,
+        ).chain(CurveTween(curve: Curves.easeOut)),
         weight: 34,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 0.13, end: 0).chain(
-          CurveTween(curve: Curves.easeIn),
-        ),
+        tween: Tween<double>(
+          begin: 0.13,
+          end: 0,
+        ).chain(CurveTween(curve: Curves.easeIn)),
         weight: 66,
       ),
     ]).animate(_controller);
@@ -649,9 +649,7 @@ class _RefreshBlinkOverlayState extends State<_RefreshBlinkOverlay>
       child: AnimatedBuilder(
         animation: _opacity,
         builder: (context, _) {
-          return ColoredBox(
-            color: accent.withValues(alpha: _opacity.value),
-          );
+          return ColoredBox(color: accent.withValues(alpha: _opacity.value));
         },
       ),
     );
@@ -740,8 +738,7 @@ class _DashboardFrameState extends State<_DashboardFrame> {
                                 TerminalHeader(
                                   reading: widget.reading,
                                   locating: widget.locating,
-                                  verifyingLocation:
-                                      widget.verifyingLocation,
+                                  verifyingLocation: widget.verifyingLocation,
                                 ),
                                 const TerminalRule(
                                   label: 'KERNEL AIR QUALITY MODULE',
@@ -772,8 +769,7 @@ class _DashboardFrameState extends State<_DashboardFrame> {
                                 const SizedBox(height: 12),
                                 DashboardSettingsPanel(
                                   settings: widget.standardSettings,
-                                  onModeChanged:
-                                      widget.onStandardModeChanged,
+                                  onModeChanged: widget.onStandardModeChanged,
                                   onCustomApplied:
                                       widget.onCustomThresholdsApplied,
                                 ),
