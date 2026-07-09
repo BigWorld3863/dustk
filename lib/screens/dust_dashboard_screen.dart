@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../data/air_quality_cache_store.dart';
 import '../data/air_quality_repository.dart';
 import '../data/air_quality_standard_store.dart';
+import '../data/home_widget_sync.dart';
 import '../data/network_status.dart';
 import '../models/air_grade.dart';
 import '../models/air_quality_standard.dart';
@@ -101,6 +102,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
   int _refreshBlinkSeed = 0;
   int _debugReadingIndex = 0;
   bool _backgroundCorrectionStarted = false;
+  DustReading? _lastHomeWidgetReading;
   late AirQualityStandardSettings _standardSettings;
 
   AirQualityRepository get _airQualityRepository {
@@ -343,6 +345,9 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
             ? _debugReadings[_debugReadingIndex]
             : liveReading;
         final reading = _applyStandard(rawReading);
+        if (!_debugMode) {
+          _syncHomeWidget(reading);
+        }
         final locating =
             !_debugMode &&
             _locating &&
@@ -395,6 +400,15 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
         first?.dataTime == second.dataTime &&
         first?.backendConfirmedAt == second.backendConfirmedAt &&
         first?.grade == second.grade;
+  }
+
+  void _syncHomeWidget(DustReading reading) {
+    if (_isSameReading(_lastHomeWidgetReading, reading)) {
+      return;
+    }
+
+    _lastHomeWidgetReading = reading;
+    unawaited(const HomeWidgetSync().updateReading(reading));
   }
 
   Future<void> _handleBackPressed(Color accent) async {
