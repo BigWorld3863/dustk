@@ -676,11 +676,13 @@ class DashboardSettingsPanel extends StatefulWidget {
     required this.settings,
     required this.onModeChanged,
     required this.onCustomApplied,
+    required this.onHomeWidgetPinRequested,
   });
 
   final AirQualityStandardSettings settings;
   final ValueChanged<AirQualityStandardMode> onModeChanged;
   final ValueChanged<AirQualityThresholds> onCustomApplied;
+  final Future<bool> Function() onHomeWidgetPinRequested;
 
   @override
   State<DashboardSettingsPanel> createState() => _DashboardSettingsPanelState();
@@ -697,6 +699,8 @@ class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
 
   bool _expanded = false;
   bool _hasValidationError = false;
+  bool _requestingWidgetPin = false;
+  String? _widgetPinMessage;
 
   @override
   void initState() {
@@ -897,6 +901,29 @@ class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
                           ],
                         ),
                       ],
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TerminalActionButton(
+                              label: _requestingWidgetPin
+                                  ? 'WIDGET WAIT'
+                                  : '홈 화면 위젯 추가',
+                              onTap: _requestHomeWidgetPin,
+                              enabled: !_requestingWidgetPin,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_widgetPinMessage != null) ...[
+                        const SizedBox(height: 8),
+                        TerminalText(
+                          _widgetPinMessage!,
+                          size: 11,
+                          color: dim,
+                          weight: FontWeight.w800,
+                        ),
+                      ],
                     ],
                   ),
           ),
@@ -955,6 +982,29 @@ class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
     setState(() => _hasValidationError = false);
     FocusManager.instance.primaryFocus?.unfocus();
     widget.onCustomApplied(thresholds);
+  }
+
+  Future<void> _requestHomeWidgetPin() async {
+    if (_requestingWidgetPin) {
+      return;
+    }
+
+    setState(() {
+      _requestingWidgetPin = true;
+      _widgetPinMessage = null;
+    });
+
+    final requested = await widget.onHomeWidgetPinRequested();
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _requestingWidgetPin = false;
+      _widgetPinMessage = requested
+          ? null
+          : '이 휴대폰에서는 자동 추가가 안 됩니다. 홈 화면에서 직접 추가해 주세요.';
+    });
   }
 
   int _valueOf(TextEditingController controller) {

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../data/air_quality_cache_store.dart';
 import '../data/air_quality_repository.dart';
 import '../data/air_quality_standard_store.dart';
+import '../data/home_widget_pin_request.dart';
 import '../data/home_widget_sync.dart';
 import '../data/network_status.dart';
 import '../models/air_grade.dart';
@@ -319,6 +320,10 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
     }
   }
 
+  Future<bool> _requestHomeWidgetPin() {
+    return const HomeWidgetPinRequest().requestPin();
+  }
+
   @override
   Widget build(BuildContext context) {
     final stationCode = _liveReading?.stationCode;
@@ -384,6 +389,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
           standardSettings: _standardSettings,
           onStandardModeChanged: _setStandardMode,
           onCustomThresholdsApplied: _applyCustomThresholds,
+          onHomeWidgetPinRequested: _requestHomeWidgetPin,
         ),
       ),
     );
@@ -684,6 +690,7 @@ class _DashboardFrame extends StatefulWidget {
     required this.standardSettings,
     required this.onStandardModeChanged,
     required this.onCustomThresholdsApplied,
+    required this.onHomeWidgetPinRequested,
   });
 
   final DustReading reading;
@@ -698,6 +705,7 @@ class _DashboardFrame extends StatefulWidget {
   final AirQualityStandardSettings standardSettings;
   final ValueChanged<AirQualityStandardMode> onStandardModeChanged;
   final ValueChanged<AirQualityThresholds> onCustomThresholdsApplied;
+  final Future<bool> Function() onHomeWidgetPinRequested;
 
   @override
   State<_DashboardFrame> createState() => _DashboardFrameState();
@@ -786,6 +794,8 @@ class _DashboardFrameState extends State<_DashboardFrame> {
                                   onModeChanged: widget.onStandardModeChanged,
                                   onCustomApplied:
                                       widget.onCustomThresholdsApplied,
+                                  onHomeWidgetPinRequested:
+                                      widget.onHomeWidgetPinRequested,
                                 ),
                               ],
                             ),
