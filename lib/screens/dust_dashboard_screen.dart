@@ -133,11 +133,17 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
 
         final currentStationCode = _liveReading?.stationCode;
         if (currentStationCode == null) {
-          final nextReading = await _airQualityRepository.fetchNearestStation();
+          final nextReading = await _airQualityRepository.fetchNearestStation(
+            useNearbyStationFallback:
+                _standardSettings.useNearbyStationFallback,
+          );
           await minimumRefresh;
           await _applyLiveReading(nextReading, blink: true);
         } else {
-          final correctionFuture = _airQualityRepository.fetchNearestStation();
+          final correctionFuture = _airQualityRepository.fetchNearestStation(
+            useNearbyStationFallback:
+                _standardSettings.useNearbyStationFallback,
+          );
           final currentReading = await _airQualityRepository.fetchStation(
             currentStationCode,
           );
@@ -209,7 +215,9 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
         throw StateError('Network unavailable.');
       }
 
-      final nextReading = await _airQualityRepository.fetchNearestStation();
+      final nextReading = await _airQualityRepository.fetchNearestStation(
+        useNearbyStationFallback: _standardSettings.useNearbyStationFallback,
+      );
       await const AirQualityCacheStore().saveLastReading(nextReading);
       if (!mounted || _debugMode) {
         return;
@@ -276,6 +284,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
     final nextSettings = AirQualityStandardSettings(
       mode: mode,
       customThresholds: _standardSettings.customThresholds,
+      useNearbyStationFallback: _standardSettings.useNearbyStationFallback,
     );
     setState(() {
       _standardSettings = nextSettings;
@@ -284,10 +293,30 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
     unawaited(_saveStandardSettings(nextSettings));
   }
 
+  void _setNearbyStationFallback(bool enabled) {
+    if (_standardSettings.useNearbyStationFallback == enabled) {
+      return;
+    }
+
+    final nextSettings = AirQualityStandardSettings(
+      mode: _standardSettings.mode,
+      customThresholds: _standardSettings.customThresholds,
+      useNearbyStationFallback: enabled,
+    );
+    setState(() {
+      _standardSettings = nextSettings;
+    });
+    unawaited(_saveStandardSettings(nextSettings));
+    if (_liveReading != null) {
+      unawaited(_refreshLocation());
+    }
+  }
+
   void _applyCustomThresholds(AirQualityThresholds thresholds) {
     final nextSettings = AirQualityStandardSettings(
       mode: AirQualityStandardMode.custom,
       customThresholds: thresholds,
+      useNearbyStationFallback: _standardSettings.useNearbyStationFallback,
     );
     setState(() {
       _standardSettings = nextSettings;
@@ -389,6 +418,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
           standardSettings: _standardSettings,
           onStandardModeChanged: _setStandardMode,
           onCustomThresholdsApplied: _applyCustomThresholds,
+          onNearbyStationFallbackChanged: _setNearbyStationFallback,
           onHomeWidgetPinRequested: _requestHomeWidgetPin,
         ),
       ),
@@ -690,6 +720,7 @@ class _DashboardFrame extends StatefulWidget {
     required this.standardSettings,
     required this.onStandardModeChanged,
     required this.onCustomThresholdsApplied,
+    required this.onNearbyStationFallbackChanged,
     required this.onHomeWidgetPinRequested,
   });
 
@@ -705,6 +736,7 @@ class _DashboardFrame extends StatefulWidget {
   final AirQualityStandardSettings standardSettings;
   final ValueChanged<AirQualityStandardMode> onStandardModeChanged;
   final ValueChanged<AirQualityThresholds> onCustomThresholdsApplied;
+  final ValueChanged<bool> onNearbyStationFallbackChanged;
   final Future<bool> Function() onHomeWidgetPinRequested;
 
   @override
@@ -794,6 +826,8 @@ class _DashboardFrameState extends State<_DashboardFrame> {
                                   onModeChanged: widget.onStandardModeChanged,
                                   onCustomApplied:
                                       widget.onCustomThresholdsApplied,
+                                  onNearbyStationFallbackChanged:
+                                      widget.onNearbyStationFallbackChanged,
                                   onHomeWidgetPinRequested:
                                       widget.onHomeWidgetPinRequested,
                                 ),

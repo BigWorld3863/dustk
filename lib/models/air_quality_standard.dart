@@ -85,10 +85,12 @@ class AirQualityStandardSettings {
   const AirQualityStandardSettings({
     this.mode = AirQualityStandardMode.korea,
     this.customThresholds = AirQualityThresholds.korea,
+    this.useNearbyStationFallback = false,
   });
 
   final AirQualityStandardMode mode;
   final AirQualityThresholds customThresholds;
+  final bool useNearbyStationFallback;
 
   AirQualityThresholds get activeThresholds =>
       mode == AirQualityStandardMode.custom

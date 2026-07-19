@@ -77,10 +77,9 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
     final minimumBoot = Future<void>.delayed(
       const Duration(milliseconds: 1500),
     );
-    final readingFuture = _loadInitialReading();
     final standardFuture = const AirQualityStandardStore().load();
-    final initialReading = await readingFuture;
     final standardSettings = await standardFuture;
+    final initialReading = await _loadInitialReading(standardSettings);
     await minimumBoot;
     if (!mounted) {
       return;
@@ -125,7 +124,9 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
     setState(() => _bootComplete = true);
   }
 
-  Future<DustReading?> _loadInitialReading() async {
+  Future<DustReading?> _loadInitialReading(
+    AirQualityStandardSettings settings,
+  ) async {
     try {
       if (Firebase.apps.isEmpty) {
         return _fallbackReading;
@@ -136,12 +137,16 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
       }
 
       final cached = await const AirQualityCacheStore().loadLastReading();
-      if (cached != null && cached.isFreshAt(DateTime.now())) {
+      if (cached != null &&
+          cached.isFreshAt(DateTime.now()) &&
+          (!settings.useNearbyStationFallback ||
+              _isCompleteReading(cached.reading))) {
         return cached.reading;
       }
 
       final reading = await AirQualityRepository().fetchNearestStation(
         preferLastKnownPosition: true,
+        useNearbyStationFallback: settings.useNearbyStationFallback,
       );
       await const AirQualityCacheStore().saveLastReading(reading);
       return reading;
@@ -177,6 +182,10 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
       },
     );
   }
+}
+
+bool _isCompleteReading(DustReading reading) {
+  return reading.pm10Valid && reading.pm25Valid;
 }
 
 const _fallbackReading = DustReading(

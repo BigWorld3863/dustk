@@ -42,6 +42,7 @@ class AirQualityStandardStore {
             ? AirQualityStandardMode.custom
             : AirQualityStandardMode.korea,
         customThresholds: thresholds,
+        useNearbyStationFallback: json['useNearbyStationFallback'] == true,
       );
     } catch (_) {
       await prefs.remove(_settingsKey);
@@ -62,6 +63,7 @@ class AirQualityStandardStore {
         'pm25GoodMax': thresholds.pm25GoodMax,
         'pm25NormalMax': thresholds.pm25NormalMax,
         'pm25BadMax': thresholds.pm25BadMax,
+        'useNearbyStationFallback': settings.useNearbyStationFallback,
       }),
     );
   }

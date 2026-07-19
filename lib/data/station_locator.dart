@@ -23,6 +23,22 @@ class StationLocator {
   Future<MonitoringStation> findNearestStation({
     bool preferLastKnownPosition = false,
   }) async {
+    final stations = await findNearestStations(
+      preferLastKnownPosition: preferLastKnownPosition,
+      limit: 1,
+    );
+
+    if (stations.isEmpty) {
+      throw StateError('No monitoring stations available.');
+    }
+
+    return stations.first;
+  }
+
+  Future<List<MonitoringStation>> findNearestStations({
+    bool preferLastKnownPosition = false,
+    int limit = 2,
+  }) async {
     final positionFuture = _position(preferLastKnownPosition);
     final stationsFuture = _loadStations();
     final position = await positionFuture;
@@ -32,22 +48,23 @@ class StationLocator {
       throw StateError('No monitoring stations available.');
     }
 
-    MonitoringStation? nearest;
-    var nearestDistance = double.infinity;
-    for (final station in stations) {
-      final distance = _distanceMeters(
-        position.latitude,
-        position.longitude,
-        station.latitude,
-        station.longitude,
-      );
-      if (distance < nearestDistance) {
-        nearest = station;
-        nearestDistance = distance;
-      }
-    }
+    final ranked = [
+      for (final station in stations)
+        _StationDistance(
+          station: station,
+          meters: _distanceMeters(
+            position.latitude,
+            position.longitude,
+            station.latitude,
+            station.longitude,
+          ),
+        ),
+    ]..sort((first, second) => first.meters.compareTo(second.meters));
 
-    return nearest!;
+    return ranked
+        .take(limit)
+        .map((entry) => entry.station)
+        .toList(growable: false);
   }
 
   Future<Position> _position(bool preferLastKnownPosition) async {
@@ -202,12 +219,7 @@ class StationLocator {
     );
   }
 
-  double _distanceMeters(
-    double lat1,
-    double lon1,
-    double lat2,
-    double lon2,
-  ) {
+  double _distanceMeters(double lat1, double lon1, double lat2, double lon2) {
     const earthRadiusMeters = 6371000.0;
     final dLat = _radians(lat2 - lat1);
     final dLon = _radians(lon2 - lon1);
@@ -264,4 +276,11 @@ class StationLocator {
 
     return null;
   }
+}
+
+class _StationDistance {
+  const _StationDistance({required this.station, required this.meters});
+
+  final MonitoringStation station;
+  final double meters;
 }

@@ -41,28 +41,51 @@ class AirQualityRepository {
 
   Future<DustReading> fetchNearestStation({
     bool preferLastKnownPosition = false,
+    bool useNearbyStationFallback = false,
   }) async {
-    final station = await _locator.findNearestStation(
+    if (!useNearbyStationFallback) {
+      final station = await _locator.findNearestStation(
+        preferLastKnownPosition: preferLastKnownPosition,
+      );
+      return fetchStation(station.stationCode);
+    }
+
+    final stations = await _locator.findNearestStations(
       preferLastKnownPosition: preferLastKnownPosition,
+      limit: 2,
     );
-    return fetchStation(station.stationCode);
+    final primaryReading = await fetchStation(stations.first.stationCode);
+    if (_isCompleteReading(primaryReading) || stations.length < 2) {
+      return primaryReading;
+    }
+
+    final secondaryReading = await fetchStation(stations[1].stationCode);
+    return _isCompleteReading(secondaryReading)
+        ? secondaryReading
+        : primaryReading;
   }
 
   Future<DustReading> refreshNearestStation({
     String? currentStationCode,
+    bool useNearbyStationFallback = false,
   }) async {
     final currentReadingFuture = currentStationCode == null
         ? null
         : fetchStation(currentStationCode);
-    final nearestStationFuture = _locator.findNearestStation();
-    final nearestStation = await nearestStationFuture;
+    final nearestReading = await fetchNearestStation(
+      useNearbyStationFallback: useNearbyStationFallback,
+    );
 
     if (currentReadingFuture != null &&
-        nearestStation.stationCode == currentStationCode) {
+        nearestReading.stationCode == currentStationCode) {
       return currentReadingFuture;
     }
 
-    return fetchStation(nearestStation.stationCode);
+    return nearestReading;
+  }
+
+  bool _isCompleteReading(DustReading reading) {
+    return reading.pm10Valid && reading.pm25Valid;
   }
 
   DustReading _readingFromSnapshot(

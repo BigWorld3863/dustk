@@ -676,12 +676,14 @@ class DashboardSettingsPanel extends StatefulWidget {
     required this.settings,
     required this.onModeChanged,
     required this.onCustomApplied,
+    required this.onNearbyStationFallbackChanged,
     required this.onHomeWidgetPinRequested,
   });
 
   final AirQualityStandardSettings settings;
   final ValueChanged<AirQualityStandardMode> onModeChanged;
   final ValueChanged<AirQualityThresholds> onCustomApplied;
+  final ValueChanged<bool> onNearbyStationFallbackChanged;
   final Future<bool> Function() onHomeWidgetPinRequested;
 
   @override
@@ -741,6 +743,7 @@ class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
     final accent = Theme.of(context).colorScheme.primary;
     final dim = dimForTerminalColor(accent);
     final customEnabled = widget.settings.mode == AirQualityStandardMode.custom;
+    final fallbackEnabled = widget.settings.useNearbyStationFallback;
 
     return TerminalPanel(
       padding: const EdgeInsets.all(10),
@@ -901,6 +904,54 @@ class _DashboardSettingsPanelState extends State<DashboardSettingsPanel> {
                           ],
                         ),
                       ],
+                      const SizedBox(height: 10),
+                      InkWell(
+                        onTap: () => widget.onNearbyStationFallbackChanged(
+                          !fallbackEnabled,
+                        ),
+                        child: SizedBox(
+                          height: 38,
+                          child: Row(
+                            children: [
+                              IgnorePointer(
+                                child: Checkbox(
+                                  value: fallbackEnabled,
+                                  onChanged: (_) {},
+                                  checkColor: terminalBlack,
+                                  fillColor:
+                                      WidgetStateProperty.resolveWith<Color?>(
+                                        (states) =>
+                                            states.contains(
+                                              WidgetState.selected,
+                                            )
+                                            ? accent
+                                            : Colors.transparent,
+                                      ),
+                                  side: BorderSide(
+                                    color: fallbackEnabled ? accent : dim,
+                                    width: 1.4,
+                                  ),
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.zero,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: TerminalText(
+                                  '측정값 없을 때 주변 측정소 사용',
+                                  size: 11,
+                                  color: fallbackEnabled ? accent : dim,
+                                  weight: FontWeight.w900,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 10),
                       Row(
                         children: [

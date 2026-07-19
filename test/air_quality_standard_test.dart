@@ -64,6 +64,7 @@ void main() {
       const AirQualityStandardSettings(
         mode: AirQualityStandardMode.custom,
         customThresholds: custom,
+        useNearbyStationFallback: true,
       ),
     );
     final restored = await store.load();
@@ -75,6 +76,7 @@ void main() {
     expect(restored.customThresholds.pm25GoodMax, 10);
     expect(restored.customThresholds.pm25NormalMax, 25);
     expect(restored.customThresholds.pm25BadMax, 50);
+    expect(restored.useNearbyStationFallback, isTrue);
   });
 }
 
