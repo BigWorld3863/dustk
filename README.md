@@ -1,17 +1,54 @@
-# dustk
+# DUSTK
 
-A new Flutter project.
+DUSTK는 빠르게 미세먼지 상태를 확인하기 위한 위치 기반 대기질 앱입니다.  
+앱을 실행하면 현재 위치에서 가까운 측정소를 찾고, PM10 미세먼지와 PM2.5 초미세먼지 수치를 게임 감성 UI로 보여줍니다.
 
-## Getting Started
+## 특징
 
-This project is a starting point for a Flutter application.
+- 현재 위치 기반 가까운 측정소 자동 선택
+- PM10, PM2.5 수치와 상태를 직관적으로 표시
+- 좋음, 보통, 나쁨, 매우 나쁨, 측정소 오류 상태 지원
+- 측정소 점검이나 통신장애 시 `???`로 명확하게 표시
+- 설정을 통해 측정값이 없을 때 주변 측정소를 보조로 사용 가능
+- 사용자 커스텀 미세먼지 기준 설정 지원
+- 홈 화면 위젯으로 앱을 열지 않고도 미세먼지 확인 가능
 
-A few resources to get you started if this is your first Flutter project:
+## UI 컨셉
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+미세먼지와 공기질이라는 주제를 포스트 아포칼립스 게임 감성과 연결했습니다.  
+구형 터미널, CRT 모니터, 생존 장비 대시보드 같은 시각 요소를 활용해 단순 정보 확인 앱이 아니라 공기 상태를 하나의 세계관처럼 확인할 수 있도록 구성했습니다.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 화면
+
+| 좋음 | 보통 | 나쁨 |
+| --- | --- | --- |
+| <img src="docs/screenshots/01.png" width="220"> | <img src="docs/screenshots/02.png" width="220"> | <img src="docs/screenshots/03.png" width="220"> |
+
+| 매우 나쁨 | 알 수 없음 | 홈 화면 위젯 |
+| --- | --- | --- |
+| <img src="docs/screenshots/04.png" width="220"> | <img src="docs/screenshots/05.png" width="220"> | <img src="docs/screenshots/06.png" width="220"> |
+
+## 동작 흐름
+
+```text
+사용자가 앱 실행
+→ 네트워크 연결 및 위치 권한 확인
+→ 최신 캐시가 있으면 우선 빠르게 대시보드 표시
+→ GPS로 현재 위치 확인
+→ 가장 가까운 측정소 탐색
+→ Firestore에 저장된 AirKorea 최신 데이터 조회
+→ PM10, PM2.5 값과 측정소 상태 검증
+→ 필요 시 주변 측정소 보정
+→ 미세먼지 등급 산정
+→ 색상, 마스코트, 상태 메시지로 최종 표시
+```
+
+## 기술 스택
+
+- Flutter
+- Firebase Firestore
+- Firebase Functions
+- Geolocator
+- Home Widget
+- Workmanager
+
