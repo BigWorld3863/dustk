@@ -49,3 +49,6 @@ api-test/
 
 # Local agent handoff notes
 worklog.md
+
+# Project-local development SDKs and package caches
+/.devtools/

@@ -52,3 +52,33 @@ DUSTK는 빠르게 미세먼지 상태를 확인하기 위한 위치 기반 대�
 - Home Widget
 - Workmanager
 
+## Windows 개발 환경
+
+개발 도구는 Git에서 제외된 `.devtools/`에 설치되어 있습니다.
+Flutter 3.41.8(Dart 3.11.5), Node.js 24, JDK 21, Android SDK를 사용합니다.
+VS Code에는 Flutter/Dart 확장이 필요합니다.
+
+설치 후 VS Code와 터미널을 다시 열면 사용자 PATH가 적용됩니다.
+기존 터미널에서 바로 작업하려면 프로젝트 루트에서 다음 명령으로 개발 셸을 여세요.
+
+```powershell
+.\tool\dev-shell.cmd
+```
+
+```powershell
+flutter doctor -v
+flutter pub get --enforce-lockfile
+flutter analyze
+flutter test
+flutter emulators --launch dustk_api36
+flutter devices
+flutter run -d <device-id>
+
+cd functions
+npm.cmd ci
+npm.cmd run build
+npm.cmd run lint
+```
+
+iOS/macOS 네이티브 빌드는 macOS와 Xcode에서 진행해야 합니다.
+프로젝트 폴더를 이동하면 사용자 PATH와 SDK 경로도 새 위치에 맞게 변경해야 합니다.
