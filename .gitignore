@@ -52,3 +52,4 @@ worklog.md
 
 # Project-local development SDKs and package caches
 /.devtools/
+/.firebase/

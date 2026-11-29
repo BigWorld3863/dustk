@@ -82,3 +82,46 @@ npm.cmd run lint
 
 iOS/macOS 네이티브 빌드는 macOS와 Xcode에서 진행해야 합니다.
 프로젝트 폴더를 이동하면 사용자 PATH와 SDK 경로도 새 위치에 맞게 변경해야 합니다.
+
+## Firebase 로컬 개발
+
+현재 PC에는 Firebase CLI 로그인과 `functions/.secret.local` 설정이 완료되어 있습니다.
+이 파일은 Git에서 제외되며 AirKorea 서비스 키와 로컬 전용 관리자 토큰을 담습니다.
+다른 PC에서 준비할 때는 개발 셸에서 다음 명령으로 설정할 수 있습니다.
+해당 프로젝트의 Secret Manager 읽기 권한이 필요합니다.
+
+```powershell
+npx.cmd -y firebase-tools@latest login
+.\tool\configure-firebase-local.ps1
+```
+
+첫 번째 터미널에서 로컬 서버를 시작합니다.
+
+```powershell
+.\tool\dev-shell.cmd
+.\tool\start-firebase.ps1
+```
+
+Emulator UI는 `http://127.0.0.1:4000`, Firestore는 `8080`, Functions는 `5001`,
+Pub/Sub는 `8085` 포트를 사용합니다. 종료할 때 `Ctrl+C`를 누르면 로컬 데이터가
+`.devtools/firebase-data/`에 저장되고 다음 실행에서 복원됩니다.
+운영 Firestore 문서를 복사하지 않고, 저장소의 측정소 목록과 합성 측정값으로
+개발용 초기 데이터를 구성했습니다.
+
+서버가 실행 중일 때 개발용 데이터 재생성과 기본 연결 검증을 할 수 있습니다.
+
+```powershell
+node tool/seed-firestore.mjs
+node tool/verify-firebase-local.mjs
+```
+
+`node tool/verify-firebase-local.mjs --live-airkorea`는 초기 샘플을 구성한 뒤 실제
+AirKorea API를 호출하고 결과를 로컬 Firestore에 기록합니다.
+측정소 API는 `--live-stations`, 예약 함수의 Pub/Sub 등록은 `--check-pubsub` 옵션으로 검증합니다.
+
+예약 함수는 Pub/Sub 에뮬레이터에 등록되지만, 시간에 따른 자동 실행은 운영의
+Cloud Scheduler에서 처리합니다. 로컬 데이터 갱신은 HTTP 새로고침 함수로 검증합니다.
+
+`firestore.rules`와 `firestore.indexes.json`은 기존 운영 설정을 그대로 반영한 파일입니다.
+현재 규칙은 모든 문서의 공개 읽기를 허용하고 클라이언트 쓰기를 금지합니다.
+새로운 비공개 데이터 컬렉션을 추가하기 전에는 읽기 범위를 검토해야 합니다.
