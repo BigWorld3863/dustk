@@ -8,6 +8,11 @@ import {onSchedule} from "firebase-functions/scheduler";
 
 setGlobalOptions({maxInstances: 10});
 
+if (process.env.FUNCTIONS_EMULATOR === "true" &&
+    !process.env.FIRESTORE_EMULATOR_HOST) {
+  throw new Error("Start both Functions and Firestore emulators together.");
+}
+
 initializeApp();
 
 const db = getFirestore();
