@@ -85,6 +85,10 @@ iOS/macOS 네이티브 빌드는 macOS와 Xcode에서 진행해야 합니다.
 
 ## Firebase 로컬 개발
 
+기존 운영 프로젝트는 `dustk-51e83`이며, 기본 앱 실행은 이 프로젝트에 연결됩니다.
+로컬 개발 옵션을 켜면 별도 Firebase 앱 `dustk-local`과 에뮬레이터 프로젝트
+`demo-dustk`를 사용합니다. 측정값·측정소 캐시도 로컬 개발용으로 분리됩니다.
+
 현재 PC에는 Firebase CLI 로그인과 `functions/.secret.local` 설정이 완료되어 있습니다.
 이 파일은 Git에서 제외되며 AirKorea 서비스 키와 로컬 전용 관리자 토큰을 담습니다.
 다른 PC에서 준비할 때는 개발 셸에서 다음 명령으로 설정할 수 있습니다.
@@ -107,6 +111,22 @@ Pub/Sub는 `8085` 포트를 사용합니다. 종료할 때 `Ctrl+C`를 누르면
 `.devtools/firebase-data/`에 저장되고 다음 실행에서 복원됩니다.
 운영 Firestore 문서를 복사하지 않고, 저장소의 측정소 목록과 합성 측정값으로
 개발용 초기 데이터를 구성했습니다.
+
+두 번째 터미널에서 Android 가상 기기에 앱을 실행합니다.
+
+```powershell
+.\tool\dev-shell.cmd
+flutter devices
+flutter run -d <device-id> --dart-define=USE_FIREBASE_EMULATORS=true
+```
+
+Android 가상 기기는 PC 서버에 `10.0.2.2`로 접근합니다.
+USB로 연결한 실제 Android 휴대폰은 다음처럼 포트를 연결하고 실행합니다.
+
+```powershell
+adb -s <device-id> reverse tcp:8080 tcp:8080
+flutter run -d <device-id> --dart-define=USE_FIREBASE_EMULATORS=true --dart-define=FIREBASE_EMULATOR_HOST=127.0.0.1
+```
 
 서버가 실행 중일 때 개발용 데이터 재생성과 기본 연결 검증을 할 수 있습니다.
 
