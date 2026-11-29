@@ -6,6 +6,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../app/firebase_bootstrap.dart';
+
 import '../models/monitoring_station.dart';
 import 'air_quality_cache_store.dart';
 
@@ -13,7 +15,7 @@ class StationLocator {
   StationLocator({
     FirebaseFirestore? firestore,
     AirQualityCacheStore cacheStore = const AirQualityCacheStore(),
-  }) : _firestore = firestore ?? FirebaseFirestore.instance,
+  }) : _firestore = firestore ?? applicationFirestore,
        _cacheStore = cacheStore;
 
   final FirebaseFirestore _firestore;

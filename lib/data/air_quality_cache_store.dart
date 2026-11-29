@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../app/firebase_bootstrap.dart';
+
 import '../models/air_grade.dart';
 import '../models/dust_reading.dart';
 import '../models/monitoring_station.dart';
@@ -47,8 +49,12 @@ class CachedStations {
 class AirQualityCacheStore {
   const AirQualityCacheStore();
 
-  static const _lastReadingKey = 'dustk.lastReading';
-  static const _stationsKey = 'dustk.stationsCache';
+  static const _lastReadingKey = useFirebaseEmulators
+      ? 'dustk.local.lastReading'
+      : 'dustk.lastReading';
+  static const _stationsKey = useFirebaseEmulators
+      ? 'dustk.local.stationsCache'
+      : 'dustk.stationsCache';
   static const refreshMinute = 16;
   static const stationRefreshHour = 3;
 

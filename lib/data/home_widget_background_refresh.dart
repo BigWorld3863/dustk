@@ -1,10 +1,9 @@
 import 'dart:ui';
 
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:workmanager/workmanager.dart';
 
-import '../firebase_options.dart';
+import '../app/firebase_bootstrap.dart';
 import 'air_quality_cache_store.dart';
 import 'air_quality_repository.dart';
 import 'home_widget_sync.dart';
@@ -58,11 +57,7 @@ class HomeWidgetBackgroundRefresh {
         return true;
       }
 
-      if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp(
-          options: DefaultFirebaseOptions.currentPlatform,
-        );
-      }
+      await initializeFirebase();
 
       final stationCode =
           await widgetSync.loadStationCode() ??

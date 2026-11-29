@@ -1,12 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../app/firebase_bootstrap.dart';
+
 import '../models/air_grade.dart';
 import '../models/dust_reading.dart';
 import 'station_locator.dart';
 
 class AirQualityRepository {
   AirQualityRepository({FirebaseFirestore? firestore, StationLocator? locator})
-    : _firestore = firestore ?? FirebaseFirestore.instance,
+    : _firestore = firestore ?? applicationFirestore,
       _locator = locator ?? StationLocator(firestore: firestore);
 
   static const fixedStationCode = '111301';
