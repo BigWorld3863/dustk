@@ -43,6 +43,10 @@ dependencies:
   workmanager: ^0.9.0+3
 
 dev_dependencies:
+  firebase_core_web: ^3.6.1
+  cloud_firestore_web: ^5.4.0
+  flutter_web_plugins:
+    sdk: flutter
   flutter_test:
     sdk: flutter
 
