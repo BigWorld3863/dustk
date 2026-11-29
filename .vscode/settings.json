@@ -1,0 +1,10 @@
+{
+  "dart.flutterSdkPath": ".devtools/flutter",
+  "dart.analysisExcludedFolders": [".devtools"],
+  "files.watcherExclude": {
+    "**/.devtools/**": true
+  },
+  "search.exclude": {
+    "**/.devtools/**": true
+  }
+}
