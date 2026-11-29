@@ -1,10 +1,18 @@
 import 'package:dustk/app/dustk_app.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('shows the dust dashboard shell', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const DustkApp());
-    await tester.pump(const Duration(seconds: 2));
+    for (
+      var tick = 0;
+      tick < 60 && find.text('DUSTK FIELD MONITOR').evaluate().isEmpty;
+      tick++
+    ) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     await tester.pumpAndSettle();
 
     expect(find.text('DUSTK FIELD MONITOR'), findsOneWidget);

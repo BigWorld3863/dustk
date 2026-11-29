@@ -138,6 +138,15 @@ node tool/verify-firebase-local.mjs
 `node tool/verify-firebase-local.mjs --live-airkorea`는 초기 샘플을 구성한 뒤 실제
 AirKorea API를 호출하고 결과를 로컬 Firestore에 기록합니다.
 측정소 API는 `--live-stations`, 예약 함수의 Pub/Sub 등록은 `--check-pubsub` 옵션으로 검증합니다.
+Flutter SDK 자체의 연결과 클라이언트 쓰기 차단은 아래 테스트로 확인합니다.
+
+```powershell
+flutter test --platform chrome test/firebase_emulator_test.dart --dart-define=USE_FIREBASE_EMULATORS=true
+```
+
+이 PC의 Flutter 3.41.8 SDK에는 Windows 웹 테스트의 CanvasKit URL 경로 수정을 적용했습니다.
+같은 SDK를 다시 설치한 뒤 해당 파일에 404가 발생하면 개발 셸에서
+`.\tool\patch-flutter-web-tests.ps1`을 실행하고 Flutter 명령을 다시 실행하세요.
 
 예약 함수는 Pub/Sub 에뮬레이터에 등록되지만, 시간에 따른 자동 실행은 운영의
 Cloud Scheduler에서 처리합니다. 로컬 데이터 갱신은 HTTP 새로고침 함수로 검증합니다.
