@@ -93,6 +93,7 @@ Windows PowerShell에서 Flutter와 Node.js를 `PATH`에 추가한 뒤 저장소
 
 프로젝트 로컬 개발 도구는 Git에서 제외된 `.devtools/`에 두고 사용할 수 있습니다.
 기본 검사는 Flutter 3.41.8(Dart 3.11.5)과 Node.js 24.22.3을 사용합니다. Android 개발 환경은 JDK 21과 Android SDK를 사용합니다. [검사 도구 버전](./tool/check-versions.json)
+Flutter가 플러그인 심볼릭 링크를 만들 수 있도록 Windows 개발자 모드를 켭니다.
 VS Code에는 Flutter/Dart 확장이 필요합니다.
 
 설치 후 VS Code와 터미널을 다시 열면 사용자 PATH가 적용됩니다.
