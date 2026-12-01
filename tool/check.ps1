@@ -21,7 +21,9 @@ $flutterOptions = @('--no-version-check', '--suppress-analytics')
 Push-Location -LiteralPath $projectDirectory
 try {
     $flutterInfo = Invoke-CheckCommand 'flutter.bat' ($flutterOptions + @('--version', '--machine'))
-    $flutterVersion = ($flutterInfo -join "`n") | ConvertFrom-Json
+    # A fresh Flutter SDK can print tool setup output before its version JSON.
+    $flutterVersionJson = ($flutterInfo -join "`n") -replace '(?ms)\A.*?(?=^\{)', ''
+    $flutterVersion = $flutterVersionJson | ConvertFrom-Json
     if ($flutterVersion.frameworkVersion -cne $versions.flutterVersion -or $flutterVersion.channel -cne $versions.flutterChannel) {
         throw "Flutter $($versions.flutterVersion) ($($versions.flutterChannel)) is required. Found $($flutterVersion.frameworkVersion) ($($flutterVersion.channel))."
     }
