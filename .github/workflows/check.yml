@@ -8,6 +8,10 @@ permissions:
 jobs:
   check:
     runs-on: windows-latest
+    outputs:
+      flutter-version: ${{ steps.versions.outputs.flutter-version }}
+      flutter-channel: ${{ steps.versions.outputs.flutter-channel }}
+      node-version: ${{ steps.versions.outputs.node-version }}
     defaults:
       run:
         shell: pwsh
@@ -38,3 +42,33 @@ jobs:
 
       - name: Run checks
         run: .\tool\check.ps1
+
+  firebase-integration:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ needs.check.outputs.node-version }}
+          package-manager-cache: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ needs.check.outputs.flutter-version }}
+          channel: ${{ needs.check.outputs.flutter-channel }}
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Run Firebase integration checks
+        run: ./tool/check-firebase.ps1
