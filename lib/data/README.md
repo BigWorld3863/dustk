@@ -1,0 +1,40 @@
+# 관측 데이터 접근과 로컬 저장
+
+## Overview
+
+Firestore에서 관측값과 측정소를 읽어 Dart 모델로 변환합니다. 기기 위치로 가까운 측정소를 찾고, 최근 관측값·측정소 목록·등급 설정을 저장하며, Android 홈 위젯에 관측값을 전달합니다.
+
+## Interface
+
+- `AirQualityRepository`의 `watchStation()`과 `fetchStation()`은 `airQualityLatest/{stationCode}`의 변경을 구독하거나 서버에서 한 번 읽습니다. `watchFixedStation()`과 `fetchFixedStation()`은 고정 코드 `111301`을 사용합니다. `fetchNearestStation()`과 `refreshNearestStation()`은 기기 위치 기반 조회와 갱신을 제공합니다. [air_quality_repository.dart](./air_quality_repository.dart#L9)
+- `StationLocator.findNearestStation()`과 `findNearestStations()`는 기기 위치에서 측정소까지의 거리를 계산해 가까운 순서로 반환합니다. 복수 조회의 기본 `limit`는 `2`입니다. [station_locator.dart](./station_locator.dart#L25)
+- `AirQualityCacheStore`는 `loadLastReading()`·`saveLastReading()`·`clearLastReading()`과 `loadStations()`·`saveStations()`·`clearStations()`를 제공합니다. `currentMeasurementSlot()`, `currentRefreshSlot()`, `currentStationRefreshSlot()`은 최신 여부 판단에 쓰는 기준 시각을 계산하고 `parseAirKoreaDataTime()`은 관측 시각 문자열을 파싱합니다. `CachedDustReading.isFreshAt()`은 관측값의 최신 여부를 판단하고, `CachedStations`는 목록과 저장 시각을 함께 전달합니다. [캐시 모델](./air_quality_cache_store.dart#L11-L57) · [시각 계산과 파싱](./air_quality_cache_store.dart#L58-L133)
+- `AirQualityStandardStore.load()`와 `save()`는 등급 기준 모드, 사용자 지정 임계값, 인근 측정소 대체 설정을 읽고 저장합니다. [air_quality_standard_store.dart](./air_quality_standard_store.dart#L7)
+- `NetworkStatus.isConnected`는 `ConnectivityResult.none` 이외의 연결 유형이 하나라도 있으면 `true`를 반환합니다. [network_status.dart](./network_status.dart#L3)
+- `HomeWidgetSync`의 `loadStationCode()`·`updateReading()`·`updateSyncStatus()`는 위젯 상태를 읽고 갱신합니다. `HomeWidgetPinRequest.requestPin()`은 홈 화면 고정 요청에 대한 플랫폼 결과를 반환합니다. [home_widget_sync.dart](./home_widget_sync.dart#L8) · [home_widget_pin_request.dart](./home_widget_pin_request.dart#L4)
+- `HomeWidgetBackgroundRefresh.initialize()`는 주기 작업을 등록하고, `homeWidgetBackgroundCallbackDispatcher()`는 등록된 갱신 작업을 `HomeWidgetBackgroundRefresh.runTask()`에 전달합니다. [home_widget_background_refresh.dart](./home_widget_background_refresh.dart#L15)
+
+## Invariants
+
+- `AirQualityRepository._readingFromSnapshot()`은 오프라인 캐시 스냅샷과 존재하지 않는 문서를 거부합니다. `pollutants.pm10`과 `pollutants.pm25`의 `status`는 소문자로 정규화하며, 상태값이 비어 있으면 `ok`로 처리합니다. 파싱할 수 없는 농도나 누락된 농도는 `0`으로 변환합니다. 기존 문서의 빈 PM 필드나 `status`가 `ok`인 PM 항목에서는 이 `0`을 유효한 값으로 처리합니다. 한 항목이라도 `ok`가 아니면 `AirGrade.sensorError`입니다. [스냅샷 변환](./air_quality_repository.dart#L93-L137) · [수치 변환](./air_quality_repository.dart#L177-L192)
+- 관측 문서에 측정소 코드가 비어 있으면 문서 ID를 사용합니다. 이름과 지역이 비어 있으면 각각 `UNKNOWN STATION`과 `UNKNOWN AREA`를 사용합니다. 문서의 `confirmedAt`은 `DustReading.backendConfirmedAt`으로 변환합니다. [관측값 기본 필드](./air_quality_repository.dart#L118-L131)
+- 두 오염 물질 모두 상태가 `ok`이면 `AirQualityRepository._gradeFromPollutants()`가 각각의 `grade1h ?? grade` 중 큰 값을 사용합니다. 그 값이 `1`~`4`이면 `AirGrade`에 순서대로 대응하고, 범위를 벗어나면 PM10 `30/80/150`, PM2.5 `15/35/75`의 농도 상한으로 등급을 계산합니다. [air_quality_repository.dart](./air_quality_repository.dart#L139)
+- `fetchNearestStation()`은 `useNearbyStationFallback`이 켜져 있고 첫 결과의 PM10 또는 PM2.5가 유효하지 않으면 두 번째로 가까운 측정소를 조회합니다. 두 번째 결과가 완전하면 그 결과를 반환하고, 두 번째 결과도 불완전하거나 대체 후보가 없으면 첫 결과를 반환합니다. 문서 누락이나 서버 조회 실패 같은 예외는 첫 조회와 대체 조회 모두에서 호출자에게 전파됩니다. `refreshNearestStation()`은 현재 측정소 코드가 있으면 해당 조회를 먼저 시작하고, 가까운 측정소 조회가 같은 코드를 반환하면 처음 시작한 조회 결과를 사용합니다. [측정소 대체와 갱신](./air_quality_repository.dart#L44-L87)
+- `StationLocator._position()`은 위치 서비스와 권한을 확인합니다. 위치 서비스가 꺼져 있거나 권한이 거부된 상태면 조회가 실패합니다. `preferLastKnownPosition`을 켜면 현재 시각 기준 0~30분 된 최근 위치를 재사용할 수 있으며, 새 위치 요청의 시간 제한은 8초입니다. 사용할 수 있는 측정소 목록이 비어 있으면 `findNearestStations()`는 `StateError`를 던집니다. [목록 검사](./station_locator.dart#L40-L51) · [위치와 권한 검사](./station_locator.dart#L72-L116)
+- `CachedDustReading.isFreshAt()`은 두 PM 값이 유효하면 `dataTime`을 최근 측정 기준 시각과 비교하고, 유효하지 않은 값이 있으면 `backendConfirmedAt`을 최근 갱신 기준 시각과 비교합니다. `dataTime`과 기준 시각은 기기 현지 시간을 기준으로 계산합니다. 매시 16분에 두 기준 시각이 한 시간씩 이동합니다. 14시 16분부터는 측정 기준이 14시 정각, 갱신 기준이 14시 16분입니다. 비교에 필요한 시각이 없으면 오래된 값으로 판단합니다. 캐시에 쓴 시각인 `cachedAt`은 관측값과 함께 보관하는 메타데이터입니다. [관측값의 최신 여부](./air_quality_cache_store.dart#L11-L39) · [기준 시각과 관측 시각 파싱](./air_quality_cache_store.dart#L58-L118)
+- `StationLocator._loadStations()`는 매일 로컬 시각 03시를 최신 목록의 기준으로 삼습니다. 오래된 캐시나 번들 목록이 있으면 현재 조회에 사용하면서 서버 목록을 비동기로 갱신합니다. 둘 다 없으면 서버 조회가 끝날 때까지 기다립니다. [station_locator.dart](./station_locator.dart#L118) · [air_quality_cache_store.dart](./air_quality_cache_store.dart#L120)
+- `AirQualityStandardStore.load()`는 사용자 지정 임계값의 `isValid`를 검사합니다. 저장 항목이 없거나, 설정 파싱 또는 임계값 검사에 실패하면 기본 설정을 반환합니다. [air_quality_standard_store.dart](./air_quality_standard_store.dart#L12)
+- `HomeWidgetSync`, `HomeWidgetPinRequest.requestPin()`, `HomeWidgetBackgroundRefresh.initialize()`는 Android 네이티브에서만 플랫폼 위젯 기능을 호출합니다. [home_widget_sync.dart](./home_widget_sync.dart#L15) · [home_widget_pin_request.dart](./home_widget_pin_request.dart#L9) · [home_widget_background_refresh.dart](./home_widget_background_refresh.dart#L31)
+
+## Side Effects
+
+- `AirQualityRepository.watchStation()`은 메타데이터 변경을 포함해 Firestore를 구독하고, `fetchStation()`은 `Source.server`로 읽습니다. `StationLocator._loadStationsFromServer()`는 `stations` 컬렉션을 읽고 캐시 응답을 거부합니다. `location.latitude`와 `location.longitude`를 파싱할 수 있는 문서만 목록에 포함합니다. [air_quality_repository.dart](./air_quality_repository.dart#L27) · [station_locator.dart](./station_locator.dart#L156)
+- `StationLocator`는 필요할 때 시스템 위치 권한을 요청하고, 번들 `assets/data/stations_seed.json`을 읽으며, 서버에서 받은 목록을 로컬 캐시에 씁니다. [station_locator.dart](./station_locator.dart#L101) · [station_locator.dart](./station_locator.dart#L150)
+- `AirQualityCacheStore`는 SharedPreferences에 관측값과 목록을 JSON으로 저장합니다. 키는 `dustk.lastReading`과 `dustk.stationsCache`이며, 에뮬레이터에서는 `dustk.local.lastReading`과 `dustk.local.stationsCache`를 사용합니다. `AirQualityStandardStore`는 `dustk.airQualityStandard`에 설정을 저장합니다. 저장 데이터 파싱 중 예외가 발생하면 각 저장소가 해당 키를 삭제합니다. [air_quality_cache_store.dart](./air_quality_cache_store.dart#L49) · [air_quality_standard_store.dart](./air_quality_standard_store.dart#L10)
+- `NetworkStatus.isConnected`는 `connectivity_plus` 플러그인에 연결 유형을 조회합니다. `HomeWidgetPinRequest`는 `dustk/home_widget_pin` 채널에서 `requestPinWidget`을 호출합니다. [network_status.dart](./network_status.dart#L9) · [home_widget_pin_request.dart](./home_widget_pin_request.dart#L7)
+- `HomeWidgetSync.updateReading()`은 측정소, 등급, 센서 상태, 농도, 갱신 시각, 강조색과 동기화 상태를 저장한 뒤 `DustkHomeWidgetProvider`에 갱신을 요청합니다. `updateSyncStatus()`는 상태만 저장하고 화면 갱신을 요청합니다. 두 메서드는 플랫폼 오류를 내부에서 처리한 뒤 반환합니다. [위젯 동기화](./home_widget_sync.dart#L29-L98)
+- `HomeWidgetBackgroundRefresh.initialize()`는 Workmanager에 30분 주기를 요청합니다. 작업은 네트워크 연결 유형을 먼저 확인하고 Firebase를 초기화한 뒤, 위젯에 저장된 측정소 코드를 우선 사용하고 없으면 최근 관측 캐시의 코드를 읽습니다. 서버 조회에 성공하면 로컬 캐시와 위젯을 갱신합니다. 연결·측정소·서버 처리 실패는 각각 `SYNC_FAIL: NETWORK`, `SYNC_WAIT: STATION`, `SYNC_FAIL: SERVER`로 기록합니다. `runTask()`는 정상 완료와 이 세 분기에서 모두 Workmanager에 `true`를 반환합니다. [백그라운드 작업](./home_widget_background_refresh.dart#L31-L80)
+
+## Verification
+
+- 저장소 루트에서 `flutter analyze`와 `flutter test`를 실행합니다.
