@@ -1,5 +1,7 @@
 # DUSTK
 
+## System Overview
+
 DUSTK는 빠르게 미세먼지 상태를 확인하기 위한 위치 기반 대기질 앱입니다.  
 앱을 실행하면 현재 위치에서 가까운 측정소를 찾고, PM10 미세먼지와 PM2.5 초미세먼지 수치를 게임 감성 UI로 보여줍니다.
 
@@ -9,9 +11,9 @@ DUSTK는 빠르게 미세먼지 상태를 확인하기 위한 위치 기반 대�
 - PM10, PM2.5 수치와 상태를 직관적으로 표시
 - 좋음, 보통, 나쁨, 매우 나쁨, 측정소 오류 상태 지원
 - 측정소 점검이나 통신장애 시 `???`로 명확하게 표시
-- 설정을 통해 측정값이 없을 때 주변 측정소를 보조로 사용 가능
+- 주변 측정소 보조 설정을 켜면 가장 가까운 측정소에서 읽은 PM10 또는 PM2.5가 유효하지 않을 때 두 번째로 가까운 측정소를 조회
 - 사용자 커스텀 미세먼지 기준 설정 지원
-- 홈 화면 위젯으로 앱을 열지 않고도 미세먼지 확인 가능
+- Android 홈 화면 위젯으로 앱을 열지 않고도 미세먼지 확인 가능
 
 ## UI 컨셉
 
@@ -32,16 +34,17 @@ DUSTK는 빠르게 미세먼지 상태를 확인하기 위한 위치 기반 대�
 
 ```text
 사용자가 앱 실행
-→ 네트워크 연결 및 위치 권한 확인
-→ 최신 캐시가 있으면 우선 빠르게 대시보드 표시
-→ GPS로 현재 위치 확인
-→ 가장 가까운 측정소 탐색
-→ Firestore에 저장된 AirKorea 최신 데이터 조회
-→ PM10, PM2.5 값과 측정소 상태 검증
-→ 필요 시 주변 측정소 보정
-→ 미세먼지 등급 산정
-→ 색상, 마스코트, 상태 메시지로 최종 표시
+└─ 네트워크 연결 확인
+   ├─ 연결 없음 → 최신 캐시가 있어도 부팅 오류와 RETRY 표시
+   └─ 연결 있음 → 재사용할 수 있는 최신 캐시 확인
+      ├─ 캐시 사용 가능 → 저장된 측정값 사용
+      └─ 캐시 사용 불가 → 위치를 확인하고 가까운 측정소를 Firestore에서 조회
+
+측정값 준비 성공 → 대시보드 표시 → 백그라운드에서 가까운 측정소 다시 확인
+측정값 준비 실패 → 부팅 오류와 RETRY 표시
 ```
+
+주변 측정소 보조는 첫 측정소의 문서를 읽은 뒤 PM10 또는 PM2.5가 유효하지 않을 때 적용됩니다. 두 번째 측정소의 두 측정값이 모두 유효하면 그 결과를 사용합니다. 첫 문서가 없거나 조회에 실패하면 대체 조회 전에 오류가 발생합니다. [부팅 흐름](./lib/screens/README.md) · [측정소 대체 규칙](./lib/data/README.md#invariants)
 
 ## 기술 스택
 
@@ -52,10 +55,44 @@ DUSTK는 빠르게 미세먼지 상태를 확인하기 위한 위치 기반 대�
 - Home Widget
 - Workmanager
 
+## Subdirectories & System Boundaries
+
+- [Flutter 앱](./lib/README.md) · 앱 초기화, 측정소 선택 및 데이터 조회, UI, Android 홈 화면 위젯 동기화
+- [Firebase Functions](./functions/README.md) · AirKorea 자료 수집과 Firestore 기록
+- [Android](./android/README.md) · Flutter 호스트, 위젯 추가 요청과 홈 화면 렌더링
+- [iOS](./ios/README.md), [macOS](./macos/README.md), [Windows](./windows/README.md) · 각 플랫폼의 Flutter 실행기와 플러그인 연결
+- Linux에는 GTK 실행기가 있습니다. 앱을 시작하면 Dart의 Firebase 초기화에서 `UnsupportedError`가 발생합니다. [Linux 실행기](./linux/README.md)
+- [개발 도구](./tool/README.md) · 개발 셸, 에뮬레이터, 로컬 검증, 이미지 생성
+- [측정소 초기 목록](./assets/data/stations_seed.json) · 앱의 측정소 탐색과 로컬 데이터 초기화에 사용하는 데이터
+- [웹 진입 HTML](./web/index.html) · Flutter 웹 앱의 호스트 페이지
+
+## Global Invariants
+
+- Cloud Functions와 앱은 측정소 코드를 `stations` 및 `airQualityLatest` 문서 ID로 공유합니다. 함수가 기록하는 `pollutants.pm10`과 `pollutants.pm25`를 앱의 `AirQualityRepository`가 읽습니다. [수집 함수](./functions/src/README.md) · [데이터 접근](./lib/data/README.md)
+- `USE_FIREBASE_EMULATORS`로 전환하면 `initializeFirebase`는 `demo-dustk`의 `dustk-local` 앱을 사용하고 `AirQualityCacheStore`는 측정값과 측정소 목록을 별도 키에 저장합니다. [앱 초기화](./lib/app/README.md) · [데이터 접근](./lib/data/README.md)
+- 저장소의 Firestore 규칙은 모든 문서의 클라이언트 읽기를 허용하고 클라이언트 쓰기를 금지합니다. Functions는 Firebase Admin SDK를 사용합니다. [Firestore 규칙](./firestore.rules)
+
+## Global Side Effects
+
+- 예약 함수와 관리용 HTTP 함수는 AirKorea API를 호출합니다. 측정소 수집 함수는 `stations`를, 측정값 수집 함수는 `airQualityLatest`와 `ingestStatus`를 갱신합니다. [수집 함수](./functions/src/README.md)
+- Flutter 앱은 운영체제에 위치 권한을 요청하고 측정값, 측정소 목록과 설정을 기기에 저장합니다. Android에서는 홈 화면 위젯 데이터를 갱신하고 Workmanager에 백그라운드 갱신 등록을 요청합니다. [데이터 접근](./lib/data/README.md) · [Android](./android/README.md)
+
+## System Verification
+
+Windows PowerShell에서 Flutter와 Node.js를 `PATH`에 추가한 뒤 저장소 루트에서 아래 명령을 실행합니다. SDK를 `.devtools/`에 설치했다면 개발 셸을 먼저 엽니다. [검사 도구 버전](./tool/check-versions.json) · [Windows 개발 환경](#windows-개발-환경)
+
+```powershell
+.\tool\check.ps1
+```
+
+이 명령은 Flutter 잠금 파일 검사와 분석·기본 테스트, Functions의 `npm ci`·빌드·린트를 순서대로 실행합니다. 명령 하나가 실패하면 해당 종료 코드로 중단됩니다. GitHub Actions의 PR 검사도 같은 스크립트를 실행합니다. [검증 스크립트](./tool/check.ps1) · [PR 워크플로](./.github/workflows/check.yml)
+
+에뮬레이터 통합 검증은 Firebase 로컬 개발 절차에 따라 실행합니다. [Firebase 로컬 개발](#firebase-로컬-개발)
+
 ## Windows 개발 환경
 
-개발 도구는 Git에서 제외된 `.devtools/`에 설치되어 있습니다.
-Flutter 3.41.8(Dart 3.11.5), Node.js 24, JDK 21, Android SDK를 사용합니다.
+프로젝트 로컬 개발 도구는 Git에서 제외된 `.devtools/`에 두고 사용할 수 있습니다.
+기본 검사는 Flutter 3.41.8(Dart 3.11.5)과 Node.js 24.22.3을 사용합니다. Android 개발 환경은 JDK 21과 Android SDK를 사용합니다. [검사 도구 버전](./tool/check-versions.json)
 VS Code에는 Flutter/Dart 확장이 필요합니다.
 
 설치 후 VS Code와 터미널을 다시 열면 사용자 PATH가 적용됩니다.
@@ -67,17 +104,10 @@ VS Code에는 Flutter/Dart 확장이 필요합니다.
 
 ```powershell
 flutter doctor -v
-flutter pub get --enforce-lockfile
-flutter analyze
-flutter test
+.\tool\check.ps1
 flutter emulators --launch dustk_api36
 flutter devices
 flutter run -d <device-id>
-
-cd functions
-npm.cmd ci
-npm.cmd run build
-npm.cmd run lint
 ```
 
 iOS/macOS 네이티브 빌드는 macOS와 Xcode에서 진행해야 합니다.
@@ -108,7 +138,8 @@ npx.cmd -y firebase-tools@latest login
 
 Emulator UI는 `http://127.0.0.1:4000`, Firestore는 `8080`, Functions는 `5001`,
 Pub/Sub는 `8085` 포트를 사용합니다. 종료할 때 `Ctrl+C`를 누르면 로컬 데이터가
-`.devtools/firebase-data/`에 저장되고 다음 실행에서 복원됩니다.
+`.devtools/firebase-data/`에 저장됩니다. 다음 실행에서는 해당 디렉터리에
+`firebase-export-metadata.json`이 있을 때 기존 데이터를 가져옵니다. [에뮬레이터 시작 스크립트](./tool/start-firebase.ps1#L9-L16)
 운영 Firestore 문서를 복사하지 않고, 저장소의 측정소 목록과 합성 측정값으로
 개발용 초기 데이터를 구성했습니다.
 
