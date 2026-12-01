@@ -78,7 +78,7 @@ README의 Flutter와 Node 버전, Functions 패키지 스크립트, 테스트의
 | iOS, macOS, Windows | 호스트와 Firebase 설정이 있다. 대상 플랫폼으로 정하면 위치 요청과 관측값 읽기를 기기에서 확인한다. iOS는 번들 ID와 서명, macOS는 Debug/Profile과 Release 각각의 네트워크 및 위치 entitlement와 위치 사용 설명, Windows는 설치 번들 검증을 포함한다. [플랫폼별 옵션](../../lib/firebase_options.dart#L19-L40) · [iOS Runner](../../ios/Runner/README.md) · [macOS Runner](../../macos/Runner/README.md) · [Windows 설치](../../windows/README.md) |
 | Linux 네이티브 | 지원 대상으로 정할 때 진행한다. 현재 Firebase 플랫폼 옵션에서 `UnsupportedError`가 발생한다. [Linux 옵션](../../lib/firebase_options.dart#L19-L40) |
 
-## 이번 단계에서 실행한 검사
+## 드리프트 점검 때 실행한 검사
 
 | 명령 | 결과 |
 | --- | --- |
@@ -87,3 +87,20 @@ README의 Flutter와 Node 버전, Functions 패키지 스크립트, 테스트의
 | `functions/`에서 `npm.cmd run build`와 `npm.cmd run lint` | Node.js `v24.22.3`에서 두 검사 모두 통과. |
 
 이번 실행은 설치된 SDK와 의존성을 사용했다. PR 1에서 새 체크아웃의 의존성 설치와 PR 워크플로를 확인한다. PR 2에서 demo-dustk 통합 검증을 확인한다. PR 3~7의 재현 입력은 정적 검토를 바탕으로 작성했다.
+
+## PR 1 기본 검증 결과
+
+Windows에서 Flutter `3.41.8` stable과 Node.js `24.22.3`으로 [검증 스크립트](../../tool/check.ps1)를 실행했다. 기존 작업트리의 Windows PowerShell과 새 체크아웃의 PowerShell 7에서 아래 여섯 검사를 통과했다. 새 체크아웃에서 계획서와 검토 기록, 두 드리프트 보고서가 Git에 포함되어 있음을 확인했다. [버전 설정](../../tool/check-versions.json)
+
+| 검사 | 로컬 결과 |
+| --- | --- |
+| `flutter pub get --enforce-lockfile` | 통과 |
+| `flutter analyze --no-pub` | 통과. 지적 0건. |
+| `flutter test --no-pub` | 15개 통과. 에뮬레이터 테스트 1개 건너뜀. |
+| `npm ci` | 통과 |
+| `npm run build` | 통과 |
+| `npm run lint` | 통과 |
+
+실패를 주입한 검사에서 Flutter 분석 실패 코드 `37`과 Functions 빌드 실패 코드 `49`가 각각 반환됐고 후속 명령은 실행되지 않았다. 새 Windows 체크아웃에서 Flutter가 LF로 쓰는 생성 파일 7개가 수정으로 표시되는 문제는 해당 파일의 체크아웃 줄바꿈을 LF로 지정해 정리했다. [Git 줄바꿈 설정](../../.gitattributes)
+
+GitHub Actions 워크플로의 YAML과 버전 전달을 로컬에서 확인했다. 실제 GitHub Actions 실행은 원격 PR이 열리면 확인한다. 에뮬레이터 통합 검증은 PR 2에 해당한다. [PR 워크플로](../../.github/workflows/check.yml)
