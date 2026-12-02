@@ -20,7 +20,7 @@ Windows 개발 환경 설정, Firebase 에뮬레이터 구동 및 검증, 앱 �
 
 ## Invariants
 
-- `check.ps1`은 `PATH`의 Flutter와 Node.js 버전을 확인한 뒤 Flutter 잠금 파일 검사, 분석, 기본 테스트와 Functions의 설치, 빌드, 린트를 순서대로 실행합니다. 첫 실패의 종료 코드로 중단합니다. [도구 버전](./check-versions.json) · [검증 스크립트](./check.ps1)
+- `check.ps1`은 `PATH`의 Flutter와 Node.js 버전을 확인한 뒤 Flutter 잠금 파일 검사, 분석, 기본 테스트와 Functions의 설치, 빌드, 린트, 수집 회귀 테스트를 순서대로 실행합니다. 첫 실패의 종료 코드로 중단합니다. [도구 버전](./check-versions.json) · [검증 스크립트](./check.ps1)
 - `seedLocalFirestore`는 `FIRESTORE_EMULATOR_HOST`를 `127.0.0.1:8080`으로 고정하고 프로젝트 ID로 `demo-dustk`를 사용합니다.
 - `check-firebase.ps1`은 현재 Firestore 규칙과 빌드된 Functions에 예시 비밀값을 적용한 임시 구성을 사용합니다. `emulators:exec`가 기동과 종료를 담당하고 Node 검증 성공 후 `USE_FIREBASE_EMULATORS=true`로 Chrome 테스트를 실행합니다. [통합 검증](../README.md#firebase-에뮬레이터-통합-검증)
 - `configure-firebase-local.ps1`은 `functions/.secret.local`이 Git에서 제외된 경우에만 로컬 파일을 작성합니다. `start-firebase.ps1`은 이 파일이 없으면 종료합니다.

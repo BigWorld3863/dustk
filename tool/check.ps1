@@ -41,6 +41,7 @@ try {
     Invoke-CheckCommand 'npm.cmd' @('ci', '--no-audit', '--no-update-notifier')
     Invoke-CheckCommand 'npm.cmd' @('run', 'build', '--no-update-notifier')
     Invoke-CheckCommand 'npm.cmd' @('run', 'lint', '--no-update-notifier')
+    Invoke-CheckCommand 'npm.cmd' @('test', '--no-update-notifier')
 } finally {
     Pop-Location
 }

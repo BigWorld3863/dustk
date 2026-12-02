@@ -138,3 +138,12 @@ PR 3이 병합된 `master`의 `01bf3f5`에서 `codex/quality-pr4`를 시작했�
 - 구현 후 `flutter test --no-pub test/air_quality_repository_test.dart test/dust_dashboard_refresh_test.dart`에서 50개가 통과했다. 대시보드 테스트는 조회 완료 순서, 설정 변경, 새 구독 연결과 실패 시 마지막 관측 캐시 보존을 확인했다. [대시보드 회귀 테스트](../../test/dust_dashboard_refresh_test.dart)
 - 루트·데이터·화면 README의 변경 계약과 설계를 코드에 대조했다. [드리프트 보고서](../../2026-12-02_DRIFT_REPORT.md#readmemd--pr-4-변경분)
 - Flutter `3.41.8` stable과 Node.js `24.22.3`에서 `./tool/check.ps1`이 종료 코드 `0`을 반환했다. Flutter 잠금 파일 검사, 분석과 테스트 65개, Functions의 `npm ci`, 빌드와 린트가 통과했다. 기본 실행에서는 에뮬레이터 통합 테스트 1개를 건너뛰었다. [검증 스크립트](../../tool/check.ps1)
+
+## PR 6 수집 함수 회귀 테스트
+
+`functions/`에서 `npm.cmd run build` 뒤 `npm.cmd test`로 합성 응답을 쓰는 회귀 테스트를 실행한다. 테스트는 빌드된 예약·HTTP 함수에 응답, 시각, 메모리 Firestore 대역을 제공한다. 79%와 80% 경계, 명시적 PM 플래그, 중복 행 집계와 마지막 행 기록, 동일 시간대 재시도, 수동 확정, 측정소 목록 갱신, 조회·요청·쓰기 실패를 확인한다. [테스트와 합성 입력](../../functions/test/air_quality_ingest.test.mjs) · [수집 함수 계약](../../functions/src/README.md#verification)
+
+- 같은 시간대의 80% 미만 수동 수집은 `finalized: true`를 반환하고 `retry_pending`을 기록한다. 앞선 예약 수집의 완료 표시가 지워져 다음 예약 호출이 다시 수집한다. [수동·예약 확정](../../functions/src/index.ts#L215-L254) · [완료 표시 저장](../../functions/src/index.ts#L724-L765)
+- 마지막 예약 시도의 상태 저장에 실패하면 처음 읽은 문서로 `stale` 대상을 고른다. 그사이 커밋된 측정소의 PM과 관측 시각을 덮어쓸 수 있다. 이 동작과 수동 수집의 완료 표시 초기화는 현행 정책으로 테스트에 기록했다. [오류 처리](../../functions/src/index.ts#L255-L296) · [기존 관측 선별](../../functions/src/index.ts#L470-L492)
+- 수집 함수 README를 소스와 대조해 응답 처리와 상태 우선순위의 설명 차이를 기록했다. [드리프트 보고서](../../2026-12-02_DRIFT_REPORT.md#functionssrcreadmemd--pr-6)
+- Flutter `3.41.8` stable과 Node.js `24.22.3`에서 `./tool/check.ps1`이 종료 코드 `0`을 반환했다. Flutter 잠금 파일 검사, 분석과 테스트 86개, Functions의 `npm ci`, 빌드, 린트와 회귀 테스트 15개가 통과했다. 기본 실행에서는 에뮬레이터 전용 테스트 1개를 건너뛰었다. [검증 스크립트](../../tool/check.ps1)

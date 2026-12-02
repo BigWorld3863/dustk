@@ -23,3 +23,8 @@ No drift detected.
 ## docs/designs/station-fallback.md
 
 No drift detected.
+
+## functions/src/README.md · PR 6
+
+- [응답 처리](./functions/src/README.md#side-effects)에 유효한 측정소 코드가 하나도 없는 응답의 처리 차이가 빠져 있습니다. 측정값 수집은 오류 처리로 들어갑니다. 측정소 목록 수집은 기록 건수 0을 반환합니다. [측정값 응답 분기](./functions/src/index.ts#L201-L205) · [측정소 목록 분기](./functions/src/index.ts#L308-L346)
+- [측정 상태 규칙](./functions/src/README.md#invariants)에 플래그가 없는 경우의 우선순위가 빠져 있습니다. 관측 시각이 비었으면 `unknown`, 확정 시 기대 시각보다 오래됐거나 비교할 수 없으면 `stale`, 앞 조건에 해당하지 않고 수치를 파싱할 수 없으면 `invalid`입니다. [확정 시 시각 검사](./functions/src/index.ts#L507-L512) · [상태 우선순위](./functions/src/index.ts#L845-L878)

@@ -90,7 +90,7 @@ Windows PowerShell에서 Flutter와 Node.js를 `PATH`에 추가한 뒤 저장소
 .\tool\check.ps1
 ```
 
-이 명령은 Flutter 잠금 파일 검사와 분석·기본 테스트, Functions의 `npm ci`·빌드·린트를 순서대로 실행합니다. 명령 하나가 실패하면 해당 종료 코드로 중단됩니다. GitHub Actions의 PR 검사도 같은 스크립트를 실행합니다. [검증 스크립트](./tool/check.ps1) · [PR 워크플로](./.github/workflows/check.yml)
+이 명령은 Flutter 잠금 파일 검사와 분석·기본 테스트, Functions의 `npm ci`·빌드·린트·합성 수집 회귀 테스트를 순서대로 실행합니다. 명령 하나가 실패하면 해당 종료 코드로 중단됩니다. GitHub Actions의 PR 검사도 같은 스크립트를 실행합니다. [검증 스크립트](./tool/check.ps1) · [PR 워크플로](./.github/workflows/check.yml)
 
 GitHub Actions는 기본 검사 통과 후 Ubuntu에서 에뮬레이터 통합 검증을 실행합니다. [통합 검증](#firebase-에뮬레이터-통합-검증)
 
