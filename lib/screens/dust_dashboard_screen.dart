@@ -23,10 +23,12 @@ class DustDashboardScreen extends StatefulWidget {
     super.key,
     this.initialReading,
     this.initialStandardSettings = const AirQualityStandardSettings(),
+    this.repository,
   });
 
   final DustReading? initialReading;
   final AirQualityStandardSettings initialStandardSettings;
+  final AirQualityRepository? repository;
 
   @override
   State<DustDashboardScreen> createState() => _DustDashboardScreenState();
@@ -102,12 +104,13 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
   bool _verifyingLocation = false;
   int _refreshBlinkSeed = 0;
   int _debugReadingIndex = 0;
+  int _locationRequest = 0;
   bool _backgroundCorrectionStarted = false;
   DustReading? _lastHomeWidgetReading;
   late AirQualityStandardSettings _standardSettings;
 
   AirQualityRepository get _airQualityRepository {
-    return _repository ??= AirQualityRepository();
+    return widget.repository ?? (_repository ??= AirQualityRepository());
   }
 
   @override
@@ -123,6 +126,8 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
   }
 
   Future<void> _refreshLocation() async {
+    final request = ++_locationRequest;
+    final useNearbyStationFallback = _standardSettings.useNearbyStationFallback;
     _refreshingLive = true;
     final minimumRefresh = Future<void>.delayed(const Duration(seconds: 2));
     if (Firebase.apps.isNotEmpty) {
@@ -132,54 +137,66 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
         }
 
         final currentStationCode = _liveReading?.stationCode;
-        if (currentStationCode == null) {
+        if (currentStationCode == null || currentStationCode.isEmpty) {
           final nextReading = await _airQualityRepository.fetchNearestStation(
-            useNearbyStationFallback:
-                _standardSettings.useNearbyStationFallback,
+            useNearbyStationFallback: useNearbyStationFallback,
           );
           await minimumRefresh;
-          await _applyLiveReading(nextReading, blink: true);
+          await _applyLiveReading(nextReading, request);
         } else {
           final correctionFuture = _airQualityRepository.fetchNearestStation(
-            useNearbyStationFallback:
-                _standardSettings.useNearbyStationFallback,
+            useNearbyStationFallback: useNearbyStationFallback,
           );
-          final currentReading = await _airQualityRepository.fetchStation(
-            currentStationCode,
-          );
+          // The location lookup can fail while the current station is loading.
+          correctionFuture.ignore();
+          final DustReading currentReading;
+          try {
+            currentReading = await _airQualityRepository.fetchStation(
+              currentStationCode,
+            );
+          } catch (_) {
+            if (!useNearbyStationFallback) rethrow;
+
+            final correctedReading = await correctionFuture;
+            await minimumRefresh;
+            await _applyLiveReading(correctedReading, request);
+            return;
+          }
           await minimumRefresh;
-          await _applyLiveReading(currentReading, blink: true);
-          unawaited(_applyRefreshCorrection(correctionFuture));
+          await _applyLiveReading(currentReading, request);
+          unawaited(_applyRefreshCorrection(correctionFuture, request));
         }
       } catch (_) {
         await minimumRefresh;
-        await _applyLiveReading(_noSignalReading, blink: true);
+        await _applyLiveReading(_noSignalReading, request);
       }
     } else {
       await Future<void>.delayed(const Duration(milliseconds: 650));
       await minimumRefresh;
-      await _applyLiveReading(_fallbackReading, blink: true);
+      await _applyLiveReading(_fallbackReading, request);
     }
   }
 
-  Future<void> _applyLiveReading(
-    DustReading nextReading, {
-    required bool blink,
-  }) async {
+  bool _isLatestLocationRequest(int request) =>
+      mounted && request == _locationRequest;
+
+  Future<void> _applyLiveReading(DustReading nextReading, int request) async {
+    if (!_isLatestLocationRequest(request)) {
+      return;
+    }
+
     if (Firebase.apps.isNotEmpty && nextReading != _noSignalReading) {
       await const AirQualityCacheStore().saveLastReading(nextReading);
     }
 
-    if (!mounted) {
+    if (!_isLatestLocationRequest(request)) {
       return;
     }
 
     setState(() {
       _liveReading = nextReading;
       _refreshingLive = false;
-      if (blink) {
-        _refreshBlinkSeed++;
-      }
+      _refreshBlinkSeed++;
       _locating = false;
       _verifyingLocation = false;
     });
@@ -187,15 +204,16 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
 
   Future<void> _applyRefreshCorrection(
     Future<DustReading> correctionFuture,
+    int request,
   ) async {
     try {
       final correctedReading = await correctionFuture;
-      if (!mounted || _debugMode) {
+      if (!_isLatestLocationRequest(request) || _debugMode) {
         return;
       }
 
       if (!_isSameReading(_liveReading, correctedReading)) {
-        await _applyLiveReading(correctedReading, blink: true);
+        await _applyLiveReading(correctedReading, request);
       } else {
         await const AirQualityCacheStore().saveLastReading(correctedReading);
       }
@@ -210,6 +228,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
     }
 
     _backgroundCorrectionStarted = true;
+    final request = _locationRequest;
     try {
       if (!await const NetworkStatus().isConnected) {
         throw StateError('Network unavailable.');
@@ -218,8 +237,11 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
       final nextReading = await _airQualityRepository.fetchNearestStation(
         useNearbyStationFallback: _standardSettings.useNearbyStationFallback,
       );
+      if (!_isLatestLocationRequest(request)) {
+        return;
+      }
       await const AirQualityCacheStore().saveLastReading(nextReading);
-      if (!mounted || _debugMode) {
+      if (!_isLatestLocationRequest(request) || _debugMode) {
         return;
       }
 
@@ -238,7 +260,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
         });
       }
     } catch (_) {
-      if (mounted) {
+      if (_isLatestLocationRequest(request)) {
         setState(() {
           _locating = false;
           _verifyingLocation = false;
@@ -307,7 +329,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
       _standardSettings = nextSettings;
     });
     unawaited(_saveStandardSettings(nextSettings));
-    if (_liveReading != null) {
+    if (_liveReading != null || Firebase.apps.isNotEmpty) {
       unawaited(_refreshLocation());
     }
   }
@@ -356,8 +378,9 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final stationCode = _liveReading?.stationCode;
-    final stream = Firebase.apps.isEmpty || stationCode == null
-        ? Stream<DustReading>.value(_fallbackReading)
+    final stream =
+        Firebase.apps.isEmpty || stationCode == null || stationCode.isEmpty
+        ? null
         : _airQualityRepository.watchStation(stationCode);
 
     return StreamBuilder<DustReading>(
@@ -367,7 +390,12 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
         final snapshotReading = snapshot.hasError
             ? _liveReading ?? _noSignalReading
             : snapshot.data ?? _fallbackReading;
-        if (!_refreshingLive && snapshot.hasData) {
+        final hasCurrentSnapshot =
+            stream != null &&
+            snapshot.connectionState != ConnectionState.waiting &&
+            snapshot.hasData &&
+            snapshotReading.stationCode == stationCode;
+        if (!_refreshingLive && hasCurrentSnapshot) {
           final previousReading = _liveReading;
           _liveReading = snapshotReading;
           if (!_isSameReading(previousReading, snapshotReading)) {

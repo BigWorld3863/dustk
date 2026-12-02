@@ -7,3 +7,19 @@
 - [등급 기준 복원 설명](./lib/data/README.md#invariants)에 SharedPreferences 초기화 실패와 일부 설정의 기본값이 빠져 있습니다. 초기화 실패 시 기본 설정을 반환합니다. 임계값 검사를 통과하면 `custom` 이외의 모드는 `korea`로 읽고, 대체 설정은 저장된 값이 불리언 `true`일 때 켭니다. [설정 복원](./lib/data/air_quality_standard_store.dart#L12-L50)
 - [홈 위젯 인터페이스와 저장 설명](./lib/data/README.md#interface)에 반환값과 저장 형식이 빠져 있습니다. `loadStationCode()`는 양끝 공백을 제거한 코드를 반환하며, 빈 코드나 읽기 오류에서는 `null`을 반환합니다. `requestPin()`은 플랫폼 호출 결과가 `null`이거나 오류가 발생하면 `false`를 반환합니다. `updateReading()`은 유효 플래그가 꺼진 PM을 `???` 문자열로 저장합니다. [측정소 코드 읽기](./lib/data/home_widget_sync.dart#L15-L30) · [고정 요청](./lib/data/home_widget_pin_request.dart#L9-L20) · [농도 저장](./lib/data/home_widget_sync.dart#L58-L65)
 - [백그라운드 작업 설명](./lib/data/README.md#side-effects)에 작업 등록과 분기 조건이 빠져 있습니다. `initialize()`는 기존 주기 작업에 `ExistingPeriodicWorkPolicy.update`를 적용하고 등록 오류를 내부에서 처리합니다. 디스패처는 이름이 다른 작업에서 갱신 호출 없이 `true`를 반환합니다. [디스패처와 작업 등록](./lib/data/home_widget_background_refresh.dart#L15-L47)
+
+## README.md · PR 4 변경분
+
+No drift detected.
+
+## lib/data/README.md · PR 4 변경분
+
+No drift detected.
+
+## lib/screens/README.md · PR 4 변경분
+
+No drift detected.
+
+## docs/designs/station-fallback.md
+
+No drift detected.
