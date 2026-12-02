@@ -87,7 +87,7 @@ Windows PowerShell에서 Flutter와 Node.js를 `PATH`에 추가한 뒤 저장소
 
 이 명령은 Flutter 잠금 파일 검사와 분석·기본 테스트, Functions의 `npm ci`·빌드·린트를 순서대로 실행합니다. 명령 하나가 실패하면 해당 종료 코드로 중단됩니다. GitHub Actions의 PR 검사도 같은 스크립트를 실행합니다. [검증 스크립트](./tool/check.ps1) · [PR 워크플로](./.github/workflows/check.yml)
 
-에뮬레이터 통합 검증은 Firebase 로컬 개발 절차에 따라 실행합니다. [Firebase 로컬 개발](#firebase-로컬-개발)
+GitHub Actions는 기본 검사 통과 후 Ubuntu에서 에뮬레이터 통합 검증을 실행합니다. [통합 검증](#firebase-에뮬레이터-통합-검증)
 
 ## Windows 개발 환경
 
@@ -119,6 +119,31 @@ iOS/macOS 네이티브 빌드는 macOS와 Xcode에서 진행해야 합니다.
 기존 운영 프로젝트는 `dustk-51e83`이며, 기본 앱 실행은 이 프로젝트에 연결됩니다.
 로컬 개발 옵션을 켜면 별도 Firebase 앱 `dustk-local`과 에뮬레이터 프로젝트
 `demo-dustk`를 사용합니다. 측정값·측정소 캐시도 로컬 개발용으로 분리됩니다.
+
+### Firebase 에뮬레이터 통합 검증
+
+Flutter와 Node.js를 [검사 버전](./tool/check-versions.json)에 맞추고, JDK 21과
+Chrome을 설치합니다. Flutter가 Chrome을 찾지 못하면 `CHROME_EXECUTABLE`에
+실행 파일의 경로를 지정합니다. Windows에서 `.devtools/`의 SDK를 사용한다면 개발 셸을 열고,
+저장소 루트에서 Windows PowerShell 또는 PowerShell 7로 다음 명령을 실행합니다.
+
+```powershell
+.\tool\check-firebase.ps1
+```
+
+스크립트가 잠금 파일로 의존성을 설치하고 Functions를 빌드한 뒤, 지정된 Firebase CLI 버전으로
+빈 `demo-dustk` 에뮬레이터를 시작합니다. 개발용 에뮬레이터가 실행 중이면 먼저 종료해
+포트 `5001`, `8080`, `8085`를 비워 둡니다. 합성 데이터로 Node 검증을 수행한 뒤
+Chrome에서 Flutter 테스트 1개를 실행합니다. Node 검사에 `PASS`, Flutter 검사에 `+1: All tests passed!`가
+표시됩니다. 성공하거나 검사에 실패하면 에뮬레이터를 종료합니다.
+Firebase 로그인과 AirKorea 키 없이 실행할 수 있습니다. 도구·패키지 다운로드와 Chrome의
+Firebase 웹 SDK 로딩에는 인터넷 연결이 필요합니다. [검증 스크립트](./tool/check-firebase.ps1)
+
+Windows의 Flutter 3.41.8에서 CanvasKit 요청이 404를 반환하면 프로젝트 로컬 SDK에
+`.\tool\patch-flutter-web-tests.ps1`을 적용하고 다시 실행합니다. GitHub Actions는
+Ubuntu 러너의 Chrome으로 같은 통합 검증 명령을 실행합니다. [PR 워크플로](./.github/workflows/check.yml)
+
+### 앱 개발용 에뮬레이터
 
 현재 PC에는 Firebase CLI 로그인과 `functions/.secret.local` 설정이 완료되어 있습니다.
 이 파일은 Git에서 제외되며 AirKorea 서비스 키와 로컬 전용 관리자 토큰을 담습니다.
@@ -175,10 +200,6 @@ Flutter SDK 자체의 연결과 클라이언트 쓰기 차단은 아래 테스�
 ```powershell
 flutter test --platform chrome test/firebase_emulator_test.dart --dart-define=USE_FIREBASE_EMULATORS=true
 ```
-
-이 PC의 Flutter 3.41.8 SDK에는 Windows 웹 테스트의 CanvasKit URL 경로 수정을 적용했습니다.
-같은 SDK를 다시 설치한 뒤 해당 파일에 404가 발생하면 개발 셸에서
-`.\tool\patch-flutter-web-tests.ps1`을 실행하고 Flutter 명령을 다시 실행하세요.
 
 예약 함수는 Pub/Sub 에뮬레이터에 등록되지만, 시간에 따른 자동 실행은 운영의
 Cloud Scheduler에서 처리합니다. 로컬 데이터 갱신은 HTTP 새로고침 함수로 검증합니다.

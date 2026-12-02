@@ -103,7 +103,11 @@ Windows에서 Flutter `3.41.8` stable과 Node.js `24.22.3`으로 [검증 스크�
 
 실패를 주입한 검사에서 Flutter 분석 실패 코드 `37`과 Functions 빌드 실패 코드 `49`가 각각 반환됐고 후속 명령은 실행되지 않았다. 새 Windows 체크아웃에서 Flutter가 LF로 쓰는 생성 파일 7개가 수정으로 표시되는 문제는 해당 파일의 체크아웃 줄바꿈을 LF로 지정해 정리했다. [Git 줄바꿈 설정](../../.gitattributes)
 
-GitHub Actions 워크플로의 YAML과 버전 전달을 로컬에서 확인했다. 실제 GitHub Actions 실행은 원격 PR이 열리면 확인한다. 에뮬레이터 통합 검증은 PR 2에 해당한다. [PR 워크플로](../../.github/workflows/check.yml)
+GitHub Actions Windows 러너에서 기본 검사 6개가 통과했고, 계획 PR 1을 `master`에 병합했다. [GitHub PR #2](https://github.com/BigWorld3863/dustk/pull/2) · [기본 검사 실행](https://github.com/BigWorld3863/dustk/actions/runs/46585991683)
+
+## PR 2 에뮬레이터 통합 검증 결과
+
+Windows에서 Flutter `3.41.8`, Node.js `24.22.3`, Firebase CLI `15.37.0`, JDK 21과 Chrome으로 `./tool/check-firebase.ps1`을 실행했다. `demo-dustk`에 측정소 목록과 합성 관측값 674건을 넣었다. Node의 공개 읽기, 클라이언트 쓰기 거부, 토큰 없는 함수 요청의 `403` 검사가 통과했다. Flutter Chrome 테스트는 1개 실행해 통과했다. [로컬 실행 조건](../../README.md#firebase-에뮬레이터-통합-검증) · [PR 워크플로](../../.github/workflows/check.yml)
 
 ## PR 3 PM 누락값 검증 결과
 
