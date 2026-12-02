@@ -108,3 +108,33 @@ GitHub Actions Windows 러너에서 기본 검사 6개가 통과했고, 계획 P
 ## PR 2 에뮬레이터 통합 검증 결과
 
 Windows에서 Flutter `3.41.8`, Node.js `24.22.3`, Firebase CLI `15.37.0`, JDK 21과 Chrome으로 `./tool/check-firebase.ps1`을 실행했다. `demo-dustk`에 측정소 목록과 합성 관측값 674건을 넣었다. Node의 공개 읽기, 클라이언트 쓰기 거부, 토큰 없는 함수 요청의 `403` 검사가 통과했다. Flutter Chrome 테스트는 1개 실행해 통과했다. [로컬 실행 조건](../../README.md#firebase-에뮬레이터-통합-검증) · [PR 워크플로](../../.github/workflows/check.yml)
+
+## PR 3 PM 누락값 검증 결과
+
+2026년 12월 2일 GitHub `master`의 `1fb5c74`를 기준으로 `codex/quality-pr3`에서 확인했다. `fetchFixedStation()`과 `watchFixedStation()`에 합성 스냅샷을 전달하고 실제 대시보드 농도 위젯을 렌더링했다. Firestore SDK의 sealed 타입 관련 분석 예외는 테스트 대역 선언 세 곳에 적용했다. [PM 회귀 테스트](../../test/air_quality_repository_test.dart)
+
+- 수정 전에는 18개 중 12개가 실패했다. 두 PM 항목 모두 객체·값 누락, `null`, 파싱 불가 문자열을 유효한 `0`으로 처리했고 `NaN`과 무한대는 정수 변환 중 예외가 발생했다.
+- 수정 후 `flutter test --no-pub test/air_quality_repository_test.dart`에서 18개가 통과했다. 실측 `0`, 상태 필드가 없는 기존 문서, 명시적 점검 상태, 한 항목만 무효일 때의 `???`와 다른 항목의 정상 수치를 확인했다. [농도와 상태 변환](../../lib/data/air_quality_repository.dart#L104-L140)
+- 갱신한 데이터 README 전체를 소스와 `egm-drift-report`로 대조했다. 수정한 PM 변환 계약에서 차이를 발견하지 않았고, 시각 파싱·측정소 목록·캐시·설정·위젯 동작에 빠진 설명 7건을 기록했다. [데이터 README](../../lib/data/README.md) · [드리프트 보고서](../../2026-12-02_DRIFT_REPORT.md)
+
+Flutter `3.41.8` stable과 Node.js `24.22.3`으로 `./tool/check.ps1`을 실행해 종료 코드 `0`을 확인했다. [검증 스크립트](../../tool/check.ps1)
+
+| 검사 | 로컬 결과 |
+| --- | --- |
+| `flutter pub get --enforce-lockfile` | 통과 |
+| `flutter analyze --no-pub` | 통과. 지적 0건. |
+| `flutter test --no-pub` | 33개 통과. 기본 실행에서 에뮬레이터 테스트 1개 건너뜀. |
+| `npm ci` | 통과. 잠금 파일의 일부 패키지에 사용 중단 경고가 표시됐다. |
+| `npm run build` | 통과 |
+| `npm run lint` | 통과 |
+
+## PR 4 측정소 대체 정책 구현 기록
+
+PR 3이 병합된 `master`의 `01bf3f5`에서 `codex/quality-pr4`를 시작했다. 첫 문서 누락이나 부분 관측에서 두 번째 측정소를 조회하고, 첫 서버 조회 오류는 전달한다. 두 번째 측정소에서 완전한 관측값을 확보하면 해당 관측값을 통째로 선택한다. [설계](../designs/station-fallback.md) · [독립 리뷰](./station-fallback-review.md) · [저장소 구현](../../lib/data/air_quality_repository.dart#L44-L117)
+
+대시보드는 현재 측정소 조회가 실패해도 대체 설정이 켜져 있으면 최근접 결과를 반영한다. 관측값 없이 `NO SIGNAL`을 표시한 뒤 다음 새로고침에서 최근접 조회를 다시 시도할 수 있다. 갱신을 다시 시작하면 이전 위치 조회에서 늦게 도착한 결과를 건너뛰고, 새 구독이 연결될 때는 기존 구독의 스냅샷으로 선택된 관측값을 덮어쓰지 않는다. [대시보드 갱신](../../lib/screens/dust_dashboard_screen.dart#L128-L265) · [구독 전환](../../lib/screens/dust_dashboard_screen.dart#L378-L419)
+
+- 구현 전 저장소 회귀 검사는 41개 중 9개가 실패했다. 첫 문서 누락에서 두 번째 조회가 시작되지 않았고, 두 번째 읽기에 실패하면 첫 부분 관측이 반환되지 않았다. [저장소 회귀 테스트](../../test/air_quality_repository_test.dart)
+- 구현 후 `flutter test --no-pub test/air_quality_repository_test.dart test/dust_dashboard_refresh_test.dart`에서 50개가 통과했다. 대시보드 테스트는 조회 완료 순서, 설정 변경, 새 구독 연결과 실패 시 마지막 관측 캐시 보존을 확인했다. [대시보드 회귀 테스트](../../test/dust_dashboard_refresh_test.dart)
+- 루트·데이터·화면 README의 변경 계약과 설계를 코드에 대조했다. [드리프트 보고서](../../2026-12-02_DRIFT_REPORT.md#readmemd--pr-4-변경분)
+- Flutter `3.41.8` stable과 Node.js `24.22.3`에서 `./tool/check.ps1`이 종료 코드 `0`을 반환했다. Flutter 잠금 파일 검사, 분석과 테스트 65개, Functions의 `npm ci`, 빌드와 린트가 통과했다. 기본 실행에서는 에뮬레이터 통합 테스트 1개를 건너뛰었다. [검증 스크립트](../../tool/check.ps1)

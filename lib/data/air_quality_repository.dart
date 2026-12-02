@@ -56,15 +56,28 @@ class AirQualityRepository {
       preferLastKnownPosition: preferLastKnownPosition,
       limit: 2,
     );
-    final primaryReading = await fetchStation(stations.first.stationCode);
-    if (_isCompleteReading(primaryReading) || stations.length < 2) {
+    final primaryCode = stations.first.stationCode;
+    if (stations.length < 2) {
+      return fetchStation(primaryCode);
+    }
+
+    final secondaryCode = stations[1].stationCode;
+    final DustReading primaryReading;
+    try {
+      primaryReading = await fetchStation(primaryCode);
+    } on _AirQualitySnapshotError catch (error) {
+      if (!error.isMissing) rethrow;
+
+      final alternative = await _fetchCompleteAlternative(secondaryCode);
+      if (alternative == null) rethrow;
+      return alternative;
+    }
+
+    if (_isCompleteReading(primaryReading)) {
       return primaryReading;
     }
 
-    final secondaryReading = await fetchStation(stations[1].stationCode);
-    return _isCompleteReading(secondaryReading)
-        ? secondaryReading
-        : primaryReading;
+    return await _fetchCompleteAlternative(secondaryCode) ?? primaryReading;
   }
 
   Future<DustReading> refreshNearestStation({
@@ -74,6 +87,8 @@ class AirQualityRepository {
     final currentReadingFuture = currentStationCode == null
         ? null
         : fetchStation(currentStationCode);
+    // The current lookup can fail before we know whether its result is needed.
+    currentReadingFuture?.ignore();
     final nearestReading = await fetchNearestStation(
       useNearbyStationFallback: useNearbyStationFallback,
     );
@@ -86,6 +101,17 @@ class AirQualityRepository {
     return nearestReading;
   }
 
+  Future<DustReading?> _fetchCompleteAlternative(String stationCode) async {
+    try {
+      final reading = await fetchStation(stationCode);
+      return _isCompleteReading(reading) ? reading : null;
+    } on _AirQualitySnapshotError {
+      return null;
+    } on FirebaseException {
+      return null;
+    }
+  }
+
   bool _isCompleteReading(DustReading reading) {
     return reading.pm10Valid && reading.pm25Valid;
   }
@@ -93,21 +119,19 @@ class AirQualityRepository {
   DustReading _readingFromSnapshot(
     DocumentSnapshot<Map<String, dynamic>> snapshot,
   ) {
-    final data = snapshot.data();
     if (snapshot.metadata.isFromCache) {
-      throw StateError('Air quality data is from offline cache.');
+      throw _AirQualitySnapshotError.cached();
     }
+    final data = snapshot.data();
     if (data == null) {
-      throw StateError('Missing air quality document: ${snapshot.id}');
+      throw _AirQualitySnapshotError.missing(snapshot.id);
     }
 
     final pollutants = _map(data['pollutants']);
     final pm10 = _map(pollutants['pm10']);
     final pm25 = _map(pollutants['pm25']);
-    final pm10Value = _intValue(pm10['value']);
-    final pm25Value = _intValue(pm25['value']);
-    final pm10Status = _statusValue(pm10['status']);
-    final pm25Status = _statusValue(pm25['status']);
+    final (pm10Value, pm10Status) = _pollutantReading(pm10);
+    final (pm25Value, pm25Status) = _pollutantReading(pm25);
     final pm10Valid = pm10Status == 'ok';
     final pm25Valid = pm25Status == 'ok';
     final grade = pm10Valid && pm25Valid
@@ -131,9 +155,14 @@ class AirQualityRepository {
     );
   }
 
-  String _statusValue(Object? value) {
-    final status = _stringValue(value);
-    return status?.toLowerCase() ?? 'ok';
+  (int value, String status) _pollutantReading(Map<String, dynamic> pollutant) {
+    final value = _intValue(pollutant['value']);
+    final status = _stringValue(pollutant['status'])?.toLowerCase() ?? 'ok';
+    if (value == null && status == 'ok') {
+      return (0, 'invalid');
+    }
+
+    return (value ?? 0, status);
   }
 
   AirGrade _gradeFromPollutants(
@@ -142,8 +171,8 @@ class AirQualityRepository {
     int pm10Value,
     int pm25Value,
   ) {
-    final pm10Grade = _intValue(pm10['grade1h'] ?? pm10['grade']);
-    final pm25Grade = _intValue(pm25['grade1h'] ?? pm25['grade']);
+    final pm10Grade = _intValue(pm10['grade1h'] ?? pm10['grade']) ?? 0;
+    final pm25Grade = _intValue(pm25['grade1h'] ?? pm25['grade']) ?? 0;
     final apiGrade = pm10Grade > pm25Grade ? pm10Grade : pm25Grade;
 
     if (apiGrade >= 1 && apiGrade <= 4) {
@@ -174,21 +203,13 @@ class AirQualityRepository {
     return const {};
   }
 
-  int _intValue(Object? value) {
-    if (value is int) {
-      return value;
-    }
-    if (value is double) {
-      return value.round();
-    }
-    if (value is num) {
-      return value.round();
-    }
-    if (value is String) {
-      return int.tryParse(value) ?? double.tryParse(value)?.round() ?? 0;
+  int? _intValue(Object? value) {
+    final number = value is String ? num.tryParse(value) : value;
+    if (number is num && number.isFinite) {
+      return number.round();
     }
 
-    return 0;
+    return null;
   }
 
   String? _stringValue(Object? value) {
@@ -223,4 +244,16 @@ class AirQualityRepository {
 
     return '$year-$month-$day $hour:$minute';
   }
+}
+
+class _AirQualitySnapshotError extends StateError {
+  _AirQualitySnapshotError.cached()
+    : isMissing = false,
+      super('Air quality data is from offline cache.');
+
+  _AirQualitySnapshotError.missing(String stationCode)
+    : isMissing = true,
+      super('Missing air quality document: $stationCode');
+
+  final bool isMissing;
 }
