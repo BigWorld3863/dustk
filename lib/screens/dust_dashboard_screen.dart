@@ -23,12 +23,18 @@ class DustDashboardScreen extends StatefulWidget {
     super.key,
     this.initialReading,
     this.initialStandardSettings = const AirQualityStandardSettings(),
+    this.initiallyOffline = false,
     this.repository,
-  });
+    this.cacheStore = const AirQualityCacheStore(),
+    this.now = DateTime.now,
+  }) : assert(!initiallyOffline || initialReading != null);
 
   final DustReading? initialReading;
   final AirQualityStandardSettings initialStandardSettings;
+  final bool initiallyOffline;
   final AirQualityRepository? repository;
+  final AirQualityCacheStore cacheStore;
+  final DateTime Function() now;
 
   @override
   State<DustDashboardScreen> createState() => _DustDashboardScreenState();
@@ -108,6 +114,12 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
   bool _backgroundCorrectionStarted = false;
   DustReading? _lastHomeWidgetReading;
   late AirQualityStandardSettings _standardSettings;
+  late bool _showingCachedReading;
+  DateTime? _cachedObservedAt;
+  bool _offlineRetryFailed = false;
+  bool _savingOfflineReading = false;
+  Timer? _cacheAgeTimer;
+  AppLifecycleListener? _offlineLifecycle;
 
   AirQualityRepository get _airQualityRepository {
     return widget.repository ?? (_repository ??= AirQualityRepository());
@@ -119,13 +131,110 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
     _liveReading = widget.initialReading;
     _standardSettings = widget.initialStandardSettings;
     _locating = widget.initialReading == null;
+    _showingCachedReading = widget.initiallyOffline;
+    if (_showingCachedReading) {
+      _cachedObservedAt = AirQualityCacheStore.parseAirKoreaDataTime(
+        _liveReading?.dataTime,
+      );
+      _scheduleCacheAgeUpdate();
+      _offlineLifecycle = AppLifecycleListener(onResume: _updateCacheAge);
+      return;
+    }
+
     _verifyingLocation = Firebase.apps.isNotEmpty;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startBackgroundLocationCorrection();
     });
   }
 
+  @override
+  void dispose() {
+    _stopCacheAgeUpdates();
+    super.dispose();
+  }
+
+  void _scheduleCacheAgeUpdate() {
+    final now = widget.now();
+    final nextSlot = AirQualityCacheStore.currentRefreshSlot(
+      now,
+    ).add(const Duration(hours: 1));
+    final observedAt = _cachedObservedAt;
+    final nextUpdate =
+        observedAt != null &&
+            observedAt.isAfter(now) &&
+            observedAt.isBefore(nextSlot)
+        ? observedAt
+        : nextSlot;
+    _cacheAgeTimer = Timer(nextUpdate.difference(now), _updateCacheAge);
+  }
+
+  void _updateCacheAge() {
+    _cacheAgeTimer?.cancel();
+    setState(() {});
+    _scheduleCacheAgeUpdate();
+  }
+
+  void _stopCacheAgeUpdates() {
+    _cacheAgeTimer?.cancel();
+    _offlineLifecycle?.dispose();
+    _offlineLifecycle = null;
+  }
+
+  Future<void> _retryCachedReading() async {
+    if (_refreshingLive) {
+      return;
+    }
+
+    final request = ++_locationRequest;
+    final useNearbyStationFallback = _standardSettings.useNearbyStationFallback;
+    setState(() {
+      _refreshingLive = true;
+      _offlineRetryFailed = false;
+    });
+    try {
+      if (!await const NetworkStatus().isConnected) {
+        throw StateError('Network unavailable.');
+      }
+      if (!_isLatestLocationRequest(request)) {
+        return;
+      }
+
+      final reading = await _airQualityRepository.fetchNearestStation(
+        useNearbyStationFallback: useNearbyStationFallback,
+      );
+      if (!_isLatestLocationRequest(request)) {
+        return;
+      }
+
+      _savingOfflineReading = true;
+      await widget.cacheStore.saveLastReading(reading);
+      if (!mounted) {
+        return;
+      }
+
+      _stopCacheAgeUpdates();
+      setState(() {
+        _liveReading = reading;
+        _showingCachedReading = false;
+        _refreshingLive = false;
+        _refreshBlinkSeed++;
+      });
+    } catch (_) {
+      _offlineRetryFailed = _isLatestLocationRequest(request);
+    } finally {
+      _savingOfflineReading = false;
+      if (mounted && _showingCachedReading) {
+        setState(() => _refreshingLive = false);
+      }
+    }
+  }
+
   Future<void> _refreshLocation() async {
+    if (_showingCachedReading) {
+      await _retryCachedReading();
+      return;
+    }
+
     final request = ++_locationRequest;
     final useNearbyStationFallback = _standardSettings.useNearbyStationFallback;
     _refreshingLive = true;
@@ -186,7 +295,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
     }
 
     if (Firebase.apps.isNotEmpty && nextReading != _noSignalReading) {
-      await const AirQualityCacheStore().saveLastReading(nextReading);
+      await widget.cacheStore.saveLastReading(nextReading);
     }
 
     if (!_isLatestLocationRequest(request)) {
@@ -215,7 +324,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
       if (!_isSameReading(_liveReading, correctedReading)) {
         await _applyLiveReading(correctedReading, request);
       } else {
-        await const AirQualityCacheStore().saveLastReading(correctedReading);
+        await widget.cacheStore.saveLastReading(correctedReading);
       }
     } catch (_) {
       // The visible refresh already succeeded for the current station.
@@ -240,7 +349,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
       if (!_isLatestLocationRequest(request)) {
         return;
       }
-      await const AirQualityCacheStore().saveLastReading(nextReading);
+      await widget.cacheStore.saveLastReading(nextReading);
       if (!_isLatestLocationRequest(request) || _debugMode) {
         return;
       }
@@ -329,6 +438,12 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
       _standardSettings = nextSettings;
     });
     unawaited(_saveStandardSettings(nextSettings));
+    if (_showingCachedReading) {
+      if (!_savingOfflineReading) {
+        _locationRequest++;
+      }
+      return;
+    }
     if (_liveReading != null || Firebase.apps.isNotEmpty) {
       unawaited(_refreshLocation());
     }
@@ -379,7 +494,10 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
   Widget build(BuildContext context) {
     final stationCode = _liveReading?.stationCode;
     final stream =
-        Firebase.apps.isEmpty || stationCode == null || stationCode.isEmpty
+        _showingCachedReading ||
+            Firebase.apps.isEmpty ||
+            stationCode == null ||
+            stationCode.isEmpty
         ? null
         : _airQualityRepository.watchStation(stationCode);
 
@@ -399,7 +517,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
           final previousReading = _liveReading;
           _liveReading = snapshotReading;
           if (!_isSameReading(previousReading, snapshotReading)) {
-            const AirQualityCacheStore().saveLastReading(snapshotReading);
+            widget.cacheStore.saveLastReading(snapshotReading).ignore();
           }
         }
         final liveReading = _liveReading ?? snapshotReading;
@@ -407,7 +525,7 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
             ? _debugReadings[_debugReadingIndex]
             : liveReading;
         final reading = _applyStandard(rawReading);
-        if (!_debugMode) {
+        if (!_debugMode && !_showingCachedReading) {
           _syncHomeWidget(reading);
         }
         final locating =
@@ -425,6 +543,12 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
     bool locating,
   ) {
     final accent = colorForAirGrade(reading.grade);
+    final observedAt = _cachedObservedAt;
+    final now = widget.now();
+    final isFresh =
+        observedAt != null &&
+        !observedAt.isAfter(now) &&
+        !observedAt.isBefore(AirQualityCacheStore.currentMeasurementSlot(now));
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -437,6 +561,37 @@ class _DustDashboardScreenState extends State<DustDashboardScreen> {
           reading: reading,
           locating: locating,
           verifyingLocation: !_debugMode && _verifyingLocation,
+          offlineStatus: _showingCachedReading
+              ? (isFresh ? 'OFFLINE / CACHED' : 'OFFLINE / STALE')
+              : null,
+          observedAt: _showingCachedReading
+              ? observedAt?.toString().substring(0, 16) ?? 'UNKNOWN'
+              : null,
+          offlineRetry: _showingCachedReading
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (_offlineRetryFailed) ...[
+                      const TerminalText(
+                        '관측값을 갱신하지 못했습니다.',
+                        size: 12,
+                        color: terminalAmber,
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    if (_refreshingLive)
+                      const TerminalText('RETRYING...', size: 12)
+                    else
+                      SizedBox(
+                        width: 88,
+                        child: TerminalActionButton(
+                          label: 'RETRY',
+                          onTap: _refreshLocation,
+                        ),
+                      ),
+                  ],
+                )
+              : null,
           onRefresh: _refreshLocation,
           debugMode: _debugMode,
           refreshBlinkSeed: _refreshBlinkSeed,
@@ -739,6 +894,9 @@ class _DashboardFrame extends StatefulWidget {
     required this.reading,
     required this.locating,
     required this.verifyingLocation,
+    required this.offlineStatus,
+    required this.observedAt,
+    required this.offlineRetry,
     required this.onRefresh,
     required this.debugMode,
     required this.refreshBlinkSeed,
@@ -755,6 +913,9 @@ class _DashboardFrame extends StatefulWidget {
   final DustReading reading;
   final bool locating;
   final bool verifyingLocation;
+  final String? offlineStatus;
+  final String? observedAt;
+  final Widget? offlineRetry;
   final Future<void> Function() onRefresh;
   final bool debugMode;
   final int refreshBlinkSeed;
@@ -821,6 +982,9 @@ class _DashboardFrameState extends State<_DashboardFrame> {
                                   reading: widget.reading,
                                   locating: widget.locating,
                                   verifyingLocation: widget.verifyingLocation,
+                                  offlineStatus: widget.offlineStatus,
+                                  observedAt: widget.observedAt,
+                                  offlineRetry: widget.offlineRetry,
                                 ),
                                 const TerminalRule(
                                   label: 'KERNEL AIR QUALITY MODULE',
@@ -833,7 +997,8 @@ class _DashboardFrameState extends State<_DashboardFrame> {
                                 DustMetrics(reading: widget.reading),
                                 const SizedBox(height: 12),
                                 TerminalMascot(grade: widget.reading.grade),
-                                if (kDebugMode) ...[
+                                if (kDebugMode &&
+                                    widget.offlineStatus == null) ...[
                                   const SizedBox(height: 12),
                                   GradeCommandRow(
                                     selected: widget.reading.grade,
