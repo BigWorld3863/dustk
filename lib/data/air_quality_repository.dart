@@ -104,10 +104,8 @@ class AirQualityRepository {
     final pollutants = _map(data['pollutants']);
     final pm10 = _map(pollutants['pm10']);
     final pm25 = _map(pollutants['pm25']);
-    final pm10Value = _intValue(pm10['value']);
-    final pm25Value = _intValue(pm25['value']);
-    final pm10Status = _statusValue(pm10['status']);
-    final pm25Status = _statusValue(pm25['status']);
+    final (pm10Value, pm10Status) = _pollutantReading(pm10);
+    final (pm25Value, pm25Status) = _pollutantReading(pm25);
     final pm10Valid = pm10Status == 'ok';
     final pm25Valid = pm25Status == 'ok';
     final grade = pm10Valid && pm25Valid
@@ -131,9 +129,14 @@ class AirQualityRepository {
     );
   }
 
-  String _statusValue(Object? value) {
-    final status = _stringValue(value);
-    return status?.toLowerCase() ?? 'ok';
+  (int value, String status) _pollutantReading(Map<String, dynamic> pollutant) {
+    final value = _intValue(pollutant['value']);
+    final status = _stringValue(pollutant['status'])?.toLowerCase() ?? 'ok';
+    if (value == null && status == 'ok') {
+      return (0, 'invalid');
+    }
+
+    return (value ?? 0, status);
   }
 
   AirGrade _gradeFromPollutants(
@@ -142,8 +145,8 @@ class AirQualityRepository {
     int pm10Value,
     int pm25Value,
   ) {
-    final pm10Grade = _intValue(pm10['grade1h'] ?? pm10['grade']);
-    final pm25Grade = _intValue(pm25['grade1h'] ?? pm25['grade']);
+    final pm10Grade = _intValue(pm10['grade1h'] ?? pm10['grade']) ?? 0;
+    final pm25Grade = _intValue(pm25['grade1h'] ?? pm25['grade']) ?? 0;
     final apiGrade = pm10Grade > pm25Grade ? pm10Grade : pm25Grade;
 
     if (apiGrade >= 1 && apiGrade <= 4) {
@@ -174,21 +177,13 @@ class AirQualityRepository {
     return const {};
   }
 
-  int _intValue(Object? value) {
-    if (value is int) {
-      return value;
-    }
-    if (value is double) {
-      return value.round();
-    }
-    if (value is num) {
-      return value.round();
-    }
-    if (value is String) {
-      return int.tryParse(value) ?? double.tryParse(value)?.round() ?? 0;
+  int? _intValue(Object? value) {
+    final number = value is String ? num.tryParse(value) : value;
+    if (number is num && number.isFinite) {
+      return number.round();
     }
 
-    return 0;
+    return null;
   }
 
   String? _stringValue(Object? value) {
