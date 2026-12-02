@@ -11,4 +11,4 @@ Node.js 24에서 AirKorea 측정값과 측정소 정보를 수집해 Flutter 앱
 
 ## Verification
 
-이 디렉터리에서 `npm.cmd run build`와 `npm.cmd run lint`를 실행합니다. `npm.cmd run serve`는 빌드한 뒤 `demo-dustk`의 Functions, Firestore, Pub/Sub 에뮬레이터를 시작합니다. [패키지 스크립트](./package.json#L3-L11) · [Firebase 로컬 개발](/README.md#firebase-로컬-개발)
+이 디렉터리에서 `npm.cmd run build`, `npm.cmd run lint`, `npm.cmd test`를 순서대로 실행합니다. `npm.cmd run serve`는 빌드한 뒤 `demo-dustk`의 Functions, Firestore, Pub/Sub 에뮬레이터를 시작합니다. [수집 회귀 테스트](./src/README.md#verification) · [패키지 스크립트](./package.json#L3-L12) · [Firebase 로컬 개발](/README.md#firebase-로컬-개발)

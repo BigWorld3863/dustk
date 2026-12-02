@@ -1,5 +1,6 @@
 # ESLint requires LF for the Functions sources, including on Windows.
 /functions/*.js text eol=lf
+/functions/**/*.mjs text eol=lf
 /functions/**/*.ts text eol=lf
 
 # Flutter writes these generated registrants and plugin lists with LF.
