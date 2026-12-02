@@ -15,11 +15,17 @@ class TerminalHeader extends StatelessWidget {
     required this.reading,
     required this.locating,
     required this.verifyingLocation,
+    this.offlineStatus,
+    this.observedAt,
+    this.offlineRetry,
   });
 
   final DustReading reading;
   final bool locating;
   final bool verifyingLocation;
+  final String? offlineStatus;
+  final String? observedAt;
+  final Widget? offlineRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +36,9 @@ class TerminalHeader extends StatelessWidget {
         : verifyingLocation
         ? 'GPS:VERIFYING'
         : 'GPS:LOCKED';
-    final gpsColor = locating || verifyingLocation ? terminalAmber : accent;
+    final statusColor = offlineStatus != null || locating || verifyingLocation
+        ? terminalAmber
+        : accent;
 
     return TerminalPanel(
       child: Column(
@@ -48,9 +56,9 @@ class TerminalHeader extends StatelessWidget {
                 ),
               ),
               TerminalText(
-                gpsStatus,
+                offlineStatus ?? gpsStatus,
                 size: 12,
-                color: gpsColor,
+                color: statusColor,
                 weight: FontWeight.w800,
               ),
             ],
@@ -63,10 +71,16 @@ class TerminalHeader extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           TerminalText(
-            '> update=${reading.displayUpdatedAt}',
+            observedAt == null
+                ? '> update=${reading.displayUpdatedAt}'
+                : 'OBSERVED $observedAt',
             size: 13,
             color: dim,
           ),
+          if (offlineRetry case final retry?) ...[
+            const SizedBox(height: 8),
+            retry,
+          ],
         ],
       ),
     );

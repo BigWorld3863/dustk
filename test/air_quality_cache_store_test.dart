@@ -1,9 +1,15 @@
+import 'dart:convert';
+
+import 'package:dustk/app/firebase_bootstrap.dart';
 import 'package:dustk/data/air_quality_cache_store.dart';
 import 'package:dustk/models/air_grade.dart';
 import 'package:dustk/models/dust_reading.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('AirQualityCacheStore', () {
     test('uses the previous measurement hour before minute 16', () {
       final slot = AirQualityCacheStore.currentMeasurementSlot(
@@ -101,7 +107,55 @@ void main() {
 
       expect(cached.isFreshAt(DateTime(2026, 6, 23, 13, 30)), isFalse);
     });
+
+    test('only normalizes midnight on a valid calendar date', () {
+      final parse = AirQualityCacheStore.parseAirKoreaDataTime;
+      expect(parse('2024-02-29 24:00'), DateTime(2024, 3, 1));
+      expect(parse('2026-02-29 24:00'), isNull);
+      expect(parse('2026-06-23 12:60'), isNull);
+      expect(parse('2026-06-23 24:01'), isNull);
+    });
+
+    test(
+      'keeps legacy readings with zero and omitted validity fields',
+      () async {
+        final cached = await _loadSavedFields({'pm10': '0'});
+
+        expect(cached?.reading.pm10, 0);
+        expect(cached?.reading.pm10Valid, isTrue);
+        expect(cached?.reading.pm25Valid, isTrue);
+      },
+    );
+
+    for (final fields in <Map<String, Object?>>[
+      {'stationCode': ''},
+      {'pm10': null},
+      {'pm25': 'NaN'},
+      {'pm25Valid': 'false'},
+    ]) {
+      test('discards malformed stored reading fields $fields', () async {
+        expect(await _loadSavedFields(fields), isNull);
+        expect(
+          (await SharedPreferences.getInstance()).containsKey(_cacheKey),
+          isFalse,
+        );
+      });
+    }
   });
+}
+
+const _cacheKey = useFirebaseEmulators
+    ? 'dustk.local.lastReading'
+    : 'dustk.lastReading';
+
+Future<CachedDustReading?> _loadSavedFields(Map<String, Object?> fields) {
+  SharedPreferences.setMockInitialValues({
+    _cacheKey: jsonEncode({
+      'cachedAt': '2026-06-23T13:20:00',
+      'reading': {'stationCode': '111301', 'pm10': 30, 'pm25': 15, ...fields},
+    }),
+  });
+  return const AirQualityCacheStore().loadLastReading();
 }
 
 DustReading _reading({

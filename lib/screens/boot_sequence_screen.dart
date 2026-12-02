@@ -15,7 +15,16 @@ import '../widgets/crt_widgets.dart';
 import 'dust_dashboard_screen.dart';
 
 class BootSequenceScreen extends StatefulWidget {
-  const BootSequenceScreen({super.key});
+  const BootSequenceScreen({
+    super.key,
+    this.repository,
+    this.cacheStore = const AirQualityCacheStore(),
+    this.now = DateTime.now,
+  });
+
+  final AirQualityRepository? repository;
+  final AirQualityCacheStore cacheStore;
+  final DateTime Function() now;
 
   @override
   State<BootSequenceScreen> createState() => _BootSequenceScreenState();
@@ -31,6 +40,7 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
   bool _bootFailed = false;
   bool _booting = false;
   bool _readyToTransition = false;
+  bool _offline = false;
   DustReading? _initialReading;
   AirQualityStandardSettings _initialStandardSettings =
       const AirQualityStandardSettings();
@@ -53,6 +63,7 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
       _bootComplete = false;
       _bootFailed = false;
       _readyToTransition = false;
+      _offline = false;
     });
     unawaited(_runBootAnimation());
     unawaited(_completeWhenReady());
@@ -79,22 +90,22 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
     );
     final standardFuture = const AirQualityStandardStore().load();
     final standardSettings = await standardFuture;
-    final initialReading = await _loadInitialReading(standardSettings);
+    final result = await _loadInitialReading(standardSettings);
     await minimumBoot;
     if (!mounted) {
       return;
     }
-    _booting = false;
     setState(() {
       _readyToTransition = true;
       _typedCommand = _bootCommand;
+      _offline = result.offline;
     });
     await Future<void>.delayed(const Duration(milliseconds: 100));
     if (!mounted) {
       return;
     }
 
-    if (initialReading == null) {
+    if (result.reading == null) {
       setState(() {
         _bootFailed = true;
         _showSensorLog = true;
@@ -103,12 +114,15 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
       if (!mounted) {
         return;
       }
-      setState(() => _showKernelLog = true);
+      setState(() {
+        _showKernelLog = true;
+        _booting = false;
+      });
       return;
     }
 
     setState(() {
-      _initialReading = initialReading;
+      _initialReading = result.reading;
       _initialStandardSettings = standardSettings;
       _showSensorLog = true;
     });
@@ -121,37 +135,43 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
     if (!mounted) {
       return;
     }
-    setState(() => _bootComplete = true);
+    setState(() {
+      _bootComplete = true;
+      _booting = false;
+    });
   }
 
-  Future<DustReading?> _loadInitialReading(
+  Future<({DustReading? reading, bool offline})> _loadInitialReading(
     AirQualityStandardSettings settings,
   ) async {
+    var offline = false;
     try {
       if (Firebase.apps.isEmpty) {
-        return _fallbackReading;
+        return (reading: _fallbackReading, offline: false);
       }
 
-      if (!await const NetworkStatus().isConnected) {
-        return null;
+      offline = !await const NetworkStatus().isConnected;
+      final cached = await widget.cacheStore.loadLastReading();
+      if (offline) {
+        return (reading: cached?.reading, offline: true);
       }
 
-      final cached = await const AirQualityCacheStore().loadLastReading();
       if (cached != null &&
-          cached.isFreshAt(DateTime.now()) &&
+          cached.isFreshAt(widget.now()) &&
           (!settings.useNearbyStationFallback ||
               _isCompleteReading(cached.reading))) {
-        return cached.reading;
+        return (reading: cached.reading, offline: false);
       }
 
-      final reading = await AirQualityRepository().fetchNearestStation(
+      final repository = widget.repository ?? AirQualityRepository();
+      final reading = await repository.fetchNearestStation(
         preferLastKnownPosition: true,
         useNearbyStationFallback: settings.useNearbyStationFallback,
       );
-      await const AirQualityCacheStore().saveLastReading(reading);
-      return reading;
+      await widget.cacheStore.saveLastReading(reading);
+      return (reading: reading, offline: false);
     } catch (_) {
-      return null;
+      return (reading: null, offline: offline);
     }
   }
 
@@ -167,6 +187,10 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
               key: const ValueKey('dashboard'),
               initialReading: _initialReading,
               initialStandardSettings: _initialStandardSettings,
+              initiallyOffline: _offline,
+              repository: widget.repository,
+              cacheStore: widget.cacheStore,
+              now: widget.now,
             )
           : _BootTerminalFrame(
               key: const ValueKey('boot'),
@@ -174,6 +198,7 @@ class _BootSequenceScreenState extends State<BootSequenceScreen> {
               showSensorLog: _showSensorLog,
               showKernelLog: _showKernelLog,
               bootFailed: _bootFailed,
+              offline: _offline,
               onRetry: _startBoot,
               cursor: _cursor,
             ),
@@ -204,6 +229,7 @@ class _BootTerminalFrame extends StatelessWidget {
     required this.showSensorLog,
     required this.showKernelLog,
     required this.bootFailed,
+    required this.offline,
     required this.onRetry,
     required this.cursor,
   });
@@ -212,6 +238,7 @@ class _BootTerminalFrame extends StatelessWidget {
   final bool showSensorLog;
   final bool showKernelLog;
   final bool bootFailed;
+  final bool offline;
   final VoidCallback onRetry;
   final String cursor;
 
@@ -248,13 +275,17 @@ class _BootTerminalFrame extends StatelessWidget {
                         TerminalText(
                           bootFailed
                               ? '[ FAIL ] sensor signal lost'
+                              : offline
+                              ? '[ OK ] cached observation loaded'
                               : '[ OK ] sensor bus mounted',
                           size: 12,
                           color: terminalDim,
                         ),
                       if (showKernelLog)
                         TerminalText(
-                          bootFailed
+                          offline
+                              ? '[ OFFLINE ] network unavailable'
+                              : bootFailed
                               ? '[ FAIL ] data relay unstable'
                               : '[ OK ] location scanner linked',
                           size: 12,
@@ -262,8 +293,10 @@ class _BootTerminalFrame extends StatelessWidget {
                         ),
                       const Spacer(),
                       if (bootFailed) ...[
-                        const TerminalText(
-                          '네트워크 및 위치 권한 확인 후 재시도하세요.',
+                        TerminalText(
+                          offline
+                              ? '저장된 관측값이 없습니다. 네트워크 연결 후 재시도하세요.'
+                              : '네트워크 및 위치 권한 확인 후 재시도하세요.',
                           size: 13,
                           color: terminalDim,
                           weight: FontWeight.w800,

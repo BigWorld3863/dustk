@@ -101,16 +101,18 @@ class AirQualityCacheStore {
       return null;
     }
 
-    final year = int.tryParse(match.group(1)!);
-    final month = int.tryParse(match.group(2)!);
-    final day = int.tryParse(match.group(3)!);
-    final hour = int.tryParse(match.group(4)!);
-    final minute = int.tryParse(match.group(5)!);
-    if (year == null ||
-        month == null ||
-        day == null ||
-        hour == null ||
-        minute == null) {
+    final year = int.parse(match.group(1)!);
+    final month = int.parse(match.group(2)!);
+    final day = int.parse(match.group(3)!);
+    final hour = int.parse(match.group(4)!);
+    final minute = int.parse(match.group(5)!);
+    final date = DateTime(year, month, day);
+    if (date.year != year ||
+        date.month != month ||
+        date.day != day ||
+        hour > 24 ||
+        minute > 59 ||
+        (hour == 24 && minute != 0)) {
       return null;
     }
 
@@ -134,12 +136,11 @@ class AirQualityCacheStore {
 
   Future<CachedDustReading?> loadLastReading() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_lastReadingKey);
-    if (raw == null) {
-      return null;
-    }
-
     try {
+      final raw = prefs.getString(_lastReadingKey);
+      if (raw == null) {
+        return null;
+      }
       final json = jsonDecode(raw) as Map<String, dynamic>;
       return CachedDustReading(
         reading: _readingFromJson(_map(json['reading'])),
@@ -161,7 +162,15 @@ class AirQualityCacheStore {
       'reading': _readingToJson(reading),
     };
 
-    await prefs.setString(_lastReadingKey, jsonEncode(payload));
+    try {
+      if (!await prefs.setString(_lastReadingKey, jsonEncode(payload))) {
+        throw StateError('Could not save the last observation.');
+      }
+    } catch (_) {
+      // SharedPreferences updates its memory cache before the platform write.
+      await prefs.reload();
+      rethrow;
+    }
   }
 
   Future<void> clearLastReading() async {
@@ -237,14 +246,21 @@ class AirQualityCacheStore {
   }
 
   DustReading _readingFromJson(Map<String, dynamic> json) {
+    final stationCode = _stringValue(json['stationCode']);
+    final pm10 = _intValue(json['pm10']);
+    final pm25 = _intValue(json['pm25']);
+    if (stationCode == null || pm10 == null || pm25 == null) {
+      throw const FormatException('Invalid cached observation.');
+    }
+
     return DustReading(
-      stationCode: _stringValue(json['stationCode']) ?? '',
+      stationCode: stationCode,
       stationName: _stringValue(json['stationName']) ?? 'UNKNOWN STATION',
       locationLabel: _stringValue(json['locationLabel']) ?? 'UNKNOWN AREA',
-      pm10: _intValue(json['pm10']),
-      pm25: _intValue(json['pm25']),
-      pm10Valid: _boolValue(json['pm10Valid'], fallback: true),
-      pm25Valid: _boolValue(json['pm25Valid'], fallback: true),
+      pm10: pm10,
+      pm25: pm25,
+      pm10Valid: _validityFlag(json, 'pm10Valid'),
+      pm25Valid: _validityFlag(json, 'pm25Valid'),
       pm10Status: _stringValue(json['pm10Status']) ?? 'ok',
       pm25Status: _stringValue(json['pm25Status']) ?? 'ok',
       grade: _airGradeValue(json['grade']),
@@ -312,21 +328,14 @@ class AirQualityCacheStore {
     return const [];
   }
 
-  int _intValue(Object? value) {
+  int? _intValue(Object? value) {
     if (value is int) {
       return value;
     }
-    if (value is double) {
-      return value.round();
-    }
-    if (value is num) {
-      return value.round();
-    }
     if (value is String) {
-      return int.tryParse(value) ?? double.tryParse(value)?.round() ?? 0;
+      value = int.tryParse(value) ?? double.tryParse(value);
     }
-
-    return 0;
+    return value is num && value.isFinite ? value.round() : null;
   }
 
   double? _doubleValue(Object? value) {
@@ -346,12 +355,8 @@ class AirQualityCacheStore {
     return null;
   }
 
-  bool _boolValue(Object? value, {required bool fallback}) {
-    if (value is bool) {
-      return value;
-    }
-
-    return fallback;
+  bool _validityFlag(Map<String, dynamic> json, String key) {
+    return json.containsKey(key) ? json[key] as bool : true;
   }
 
   String? _stringValue(Object? value) {
