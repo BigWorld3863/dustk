@@ -235,6 +235,8 @@ home_widget_sync.dart, DustkHomeWidgetProvider.kt를 대조해줘.
 
 **다음 세션에 넘길 것** — 표시 정책, 재현 절차, 확인한 기기와 결과.
 
+2026년 12월 4일 Android API 36에서 성공, 네트워크 실패, 서버 조회 실패, 복구를 확인했다. [위젯 표시 계약](../android/app/src/main/kotlin/com/example/dustk/README.md#갱신-결과별-표시) · [기기 검증 절차와 실행 기록](./qa/android-widget-refresh.md)
+
 `functions/src/index.ts`나 대시보드 파일 분리는 관련 동작을 고정할 테스트를 확보한 뒤 대상 파일을 정해 후속 PR로 잡는다.
 
 ## 이후 PR에 재사용할 인계 프롬프트

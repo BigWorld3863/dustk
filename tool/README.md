@@ -14,6 +14,7 @@ Windows 개발 환경 설정, Firebase 에뮬레이터 구동 및 검증, 앱 �
 | [`configure-firebase-local.ps1`](./configure-firebase-local.ps1) | 권한이 있는 Firebase CLI 세션에서 AirKorea 키를 읽고 로컬 관리자 토큰을 생성해 `functions/.secret.local`을 구성합니다. |
 | [`start-firebase.ps1`](./start-firebase.ps1) | Functions를 빌드하고 `demo-dustk` 프로젝트로 Functions, Firestore, Pub/Sub 에뮬레이터를 시작합니다. |
 | [`seed-firestore.mjs`](./seed-firestore.mjs) | `seedLocalFirestore`로 저장소의 측정소 목록과 합성 측정값을 로컬 Firestore에 기록합니다. |
+| [`set-widget-test-reading.ps1`](./set-widget-test-reading.ps1) | 로컬 `demo-dustk`의 양천구 측정소에 위젯 기기 검증용 관측값을 넣거나 지웁니다. [기기 검증](/docs/qa/android-widget-refresh.md) |
 | [`verify-firebase-local.mjs`](./verify-firebase-local.mjs) | 로컬 데이터 공개 읽기, 클라이언트 쓰기 거부, 토큰 없이 호출한 새로고침 함수의 `403` 응답을 확인합니다. 옵션으로 예약 함수 등록이나 실제 AirKorea 호출을 검증합니다. |
 | [`patch-flutter-web-tests.ps1`](./patch-flutter-web-tests.ps1) | 프로젝트 로컬 Flutter SDK의 Windows 웹 테스트 CanvasKit 요청 경로를 수정합니다. |
 | [`generate_foreground_icon.dart`](./generate_foreground_icon.dart), [`generate_splash_logo.dart`](./generate_splash_logo.dart), [`tint_icon.dart`](./tint_icon.dart) | 각 `main`이 입력 PNG와 출력 PNG 경로를 받아 전경 아이콘, 스플래시 로고, 녹색 톤 아이콘을 생성합니다. |
