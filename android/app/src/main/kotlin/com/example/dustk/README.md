@@ -15,7 +15,18 @@
 - `DustkHomeWidgetProvider.kt:updateWidget`은 `stationName`, `pm10`, `pm25`, `updatedAt`을 문자열로 읽는다. 값이 없으면 각각 `DUSTK`, `--`, `--`, `SYNC_WAIT`를 표시한다. `color`는 `accentColor`의 정수, Long, 숫자 문자열을 처리하며 기본값은 `0xFF7CFF5B`다.
 - `DustkHomeWidgetProvider.kt:isCompactSize`는 치수별로 양수인 최소값을 우선해 양수인 최대값을 대체값으로 쓴다. 너비가 145dp 미만이거나, 양수인 너비와 높이의 비율이 2.25 이하면 compact 레이아웃을 선택한다. 양수인 너비를 얻지 못하면 일반 레이아웃을 사용한다. compact는 PM10과 PM2.5만 표시하며 일반 레이아웃은 측정소 이름과 `compactUpdatedAt`으로 가공한 갱신 시각을 추가한다.
 - `DustkHomeWidgetProvider.kt:chipBackgroundFor`는 `accentColor`의 하위 24비트와 레이아웃 종류에 따라 두 수치 칩의 배경을 선택한다.
-- `compactUpdatedAt`은 16자 이상이며 연·월 구분 위치에 `-`가 있는 시각 문자열에서 `MM-DD HH:mm` 부분을 표시한다. 그 밖의 입력은 그대로 표시한다. Dart의 `updateSyncStatus`가 `syncStatus`만 저장하고 갱신을 요청하면 렌더러는 기존 측정값과 시각을 그대로 표시한다. [시각 포맷](./DustkHomeWidgetProvider.kt#L109-L115) · [Dart 위젯 동기화](/lib/data/home_widget_sync.dart#L86-L98)
+- `compactUpdatedAt`은 16자 이상이며 연·월 구분 위치에 `-`가 있는 시각 문자열에서 `MM-DD HH:mm` 부분을 표시한다. 그 밖의 입력은 그대로 표시한다. Dart의 `displayUpdatedAt`은 관측 시각 `dataTime`을 우선하고, 이 값이 비어 있으면 조회 시 저장한 `updatedAt`을 사용한다. [시각 포맷](./DustkHomeWidgetProvider.kt#L109-L115) · [Dart 관측 모델](/lib/models/dust_reading.dart#L42-L49)
+
+### 갱신 결과별 표시
+
+| 백그라운드 갱신 결과 | 저장한 `syncStatus` | 일반 | compact |
+| --- | --- | --- | --- |
+| 서버 관측값 조회 성공 | `SYNC_OK` | 조회한 측정소, PM10·PM2.5, 관측 시각 | 조회한 PM10·PM2.5 |
+| 연결 유형 없음 | `SYNC_FAIL: NETWORK` | 직전 측정소, PM10·PM2.5, 시각 | 직전 PM10·PM2.5 |
+| 서버 조회 또는 갱신 처리 중 오류 | `SYNC_FAIL: SERVER` | 직전 측정소, PM10·PM2.5, 시각 | 직전 PM10·PM2.5 |
+| 조회할 측정소 코드 없음 | `SYNC_WAIT: STATION` | 저장된 관측 또는 초기 표시 | 저장된 수치 또는 `--` |
+
+성공한 조회의 PM 항목은 유효한 실측 `0`을 `0`, 무효 값을 `???`로 표시한다. `syncStatus`는 내부 저장값이다. 사용자는 일반 위젯의 마지막 관측 시각을 확인할 수 있다. 두 레이아웃 모두 실패나 관측 경과 시간에 따른 안내 문구가 없다. `SYNC_WAIT`는 일반 위젯에 저장된 시각이 없을 때 쓸 기본 문구다. [백그라운드 갱신](/lib/data/home_widget_background_refresh.dart#L50-L79) · [Dart 위젯 동기화](/lib/data/home_widget_sync.dart#L29-L98)
 
 ## Side Effects
 
@@ -24,5 +35,5 @@
 
 ## Verification
 
-- 저장소 루트에서 `flutter analyze`와 `flutter test`로 공통 Flutter 검사와 테스트를 실행한다.
-- Android SDK가 구성된 환경에서 저장소 루트의 `flutter build apk --debug`로 Android 소스와 리소스 빌드를 확인한다.
+- 저장소 루트에서 `./tool/check.ps1`로 기본 검사를 실행한다.
+- [Android 위젯 갱신 기기 검증](/docs/qa/android-widget-refresh.md) 절차로 로컬 합성 관측과 WorkManager를 사용해 실제 런처의 수치와 시각을 확인한다.
